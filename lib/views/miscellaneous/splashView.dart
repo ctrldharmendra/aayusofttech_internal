@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 import 'package:aayuemployeetracking/controllers/storage/storageController.dart';
+import 'package:aayuemployeetracking/layouts/main_layout.dart';
 import 'package:aayuemployeetracking/utils/appColors.dart';
 import 'package:aayuemployeetracking/utils/appSize.dart';
 import 'package:aayuemployeetracking/utils/appString.dart';
@@ -75,11 +76,12 @@ class SplashController extends GetxController
       var refreshToken = storageController.getrefreshToken();
 
       if(accessToken?.isNotEmpty ?? false){
-                Get.offAll(
-          () => Home(),
-          transition: Transition.fadeIn,
-          duration: const Duration(milliseconds: 250),
-        );
+Get.offAll(
+  () => const MainLayout(),
+  transition: Transition.fadeIn,
+  duration: const Duration(milliseconds: 250),
+);
+        
       }
     });
   }

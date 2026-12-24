@@ -41,6 +41,7 @@ dependencies:
   get_storage: ^2.1.1
   flutter_devlog: ^0.3.0
   shimmer: ^4.0.0
+  signalr_netcore: ^1.4.4
 
 dev_dependencies:
   flutter_test:

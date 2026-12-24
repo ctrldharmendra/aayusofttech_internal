@@ -1,4 +1,5 @@
 
+import 'package:aayuemployeetracking/views/chats/chat_lists_view.dart';
 import 'package:flutter/material.dart';
 import 'package:aayuemployeetracking/widgets/CustomBottomNav/CustomBottomNav.dart';
 import 'package:aayuemployeetracking/widgets/drawer/appDrawer.dart';
@@ -21,7 +22,7 @@ class _MainLayoutState extends State<MainLayout> {
     Home(),
     Center(child: Text('Attendance Screen')),
     Center(child: Text('Tasks Screen')),
-    Center(child: Text('CHATS Screen')), 
+    ChatListView(), 
     Center(child: Text('Leave Screen')), 
     Center(child: Text('More Screen')),
   ];
