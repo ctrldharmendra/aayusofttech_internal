@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:aayuemployeetracking/bindings/controllerBiindings.dart';
 import 'package:aayuemployeetracking/controllers/auth/AuthSessionController.dart';
 import 'package:aayuemployeetracking/routes/appPages.dart';
-import 'package:aayuemployeetracking/routes/appRoutes.dart';
 import 'package:aayuemployeetracking/services/notifications/notification_service.dart';
+import 'package:aayuemployeetracking/views/auth/loginView.dart';
+import 'package:aayuemployeetracking/layouts/main_layout.dart';
 import 'package:aayuemployeetracking/views/miscellaneous/splashView.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -23,13 +24,25 @@ void main() async {
     unawaited(ChatNotificationService.initFirebase());
   } catch (_) {}
 
+  final storage = GetStorage();
+  final onboardingDone = storage.read('onboardingDone') == true;
+  final hasToken = (storage.read('accessToken')?.toString() ?? '').isNotEmpty;
+
+  Widget home;
+  if (!onboardingDone) {
+    home = SplashScreen();
+  } else if (hasToken) {
+    home = const MainLayout();
+  } else {
+    home = Loginview();
+  }
+
   runApp(
     RequestsInspector(
       enabled: true,
       child: GetMaterialApp(
         initialBinding: Controllerbiindings(),
-        home: SplashScreen(),
-        initialRoute: Approutes.spalsh,
+        home: home,
         getPages: Apppages.routes,
       ),
     ),

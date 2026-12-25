@@ -7,9 +7,10 @@ import 'package:aayuemployeetracking/utils/appColors.dart';
 import 'package:aayuemployeetracking/utils/appSize.dart';
 import 'package:aayuemployeetracking/utils/appString.dart';
 import 'package:aayuemployeetracking/views/auth/loginView.dart';
-import 'package:aayuemployeetracking/views/home/home.dart';
+import 'package:aayuemployeetracking/views/miscellaneous/onboarding_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 
 class SplashController extends GetxController
     with GetSingleTickerProviderStateMixin {
@@ -63,25 +64,28 @@ class SplashController extends GetxController
     await snapController.forward();
 
     _navigateTimer = Timer(const Duration(milliseconds: 80), () {
-      if (!isClosed) {
+      if (isClosed) return;
+      final storage = Get.find<Storagecontroller>();
+      final accessToken = storage.getAccessToken();
+      final onboardingDone = GetStorage().read('onboardingDone') == true;
+      if (!onboardingDone) {
+        Get.offAll(
+          () => const OnboardingView(),
+          transition: Transition.fadeIn,
+          duration: const Duration(milliseconds: 250),
+        );
+      } else if (accessToken?.isNotEmpty ?? false) {
+        Get.offAll(
+          () => const MainLayout(),
+          transition: Transition.fadeIn,
+          duration: const Duration(milliseconds: 250),
+        );
+      } else {
         Get.offAll(
           () => Loginview(),
           transition: Transition.fadeIn,
-          duration: const Duration(milliseconds: 450),
+          duration: const Duration(milliseconds: 250),
         );
-      }
-      // ---
-      var storageController  = Get.find<Storagecontroller>();
-      var accessToken = storageController.getAccessToken();
-      var refreshToken = storageController.getrefreshToken();
-
-      if(accessToken?.isNotEmpty ?? false){
-Get.offAll(
-  () => const MainLayout(),
-  transition: Transition.fadeIn,
-  duration: const Duration(milliseconds: 250),
-);
-        
       }
     });
   }

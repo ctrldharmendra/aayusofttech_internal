@@ -6,7 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class NewChatView extends StatefulWidget {
-  const NewChatView({super.key});
+  final bool groupOnly;
+  const NewChatView({super.key, this.groupOnly = false});
 
   @override
   State<NewChatView> createState() => _NewChatViewState();
@@ -25,6 +26,7 @@ class _NewChatViewState extends State<NewChatView> {
   @override
   void initState() {
     super.initState();
+    if (widget.groupOnly) isGroup = true;
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadUsers());
   }
 
@@ -98,7 +100,7 @@ class _NewChatViewState extends State<NewChatView> {
     return Scaffold(
       backgroundColor: AppColors.bgMidBright,
       appBar: AppBar(
-        title: Text(isGroup ? 'New Group' : 'New Chat'),
+        title: Text((widget.groupOnly || isGroup) ? 'New Group' : 'New Chat'),
         backgroundColor: Colors.white,
         foregroundColor: AppColors.textOnBright,
         elevation: 0.5,
@@ -160,7 +162,7 @@ class _NewChatViewState extends State<NewChatView> {
 
         return Column(
           children: [
-            if (controller.canManageChannel)
+            if (controller.canManageChannel && !widget.groupOnly)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: Row(

@@ -45,14 +45,9 @@ class _ChatListViewState extends State<ChatListView> {
 
   void _onSearchChanged(String value) {
     setState(() => _query = value);
-    _searchDebounce?.cancel();
     if (value.trim().isEmpty) {
       controller.clearSearch();
-      return;
     }
-    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
-      controller.searchChats(value);
-    });
   }
 
   void _clearSearch() {
@@ -139,14 +134,16 @@ class _ChatListViewState extends State<ChatListView> {
   }
 
   void _openNewChat() {
-    Get.to(() => const NewChatView());
+    Get.to(() => const NewChatView(groupOnly: true));
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
       color: AppColors.bgMidBright,
-      child: Obx(() {
+      child: Stack(
+        children: [
+          Obx(() {
         if (!controller.canRead) {
           return const Center(
             child: Padding(
@@ -192,13 +189,23 @@ class _ChatListViewState extends State<ChatListView> {
               return const SizedBox.shrink();
             }),
             Expanded(
-              child: _query.trim().isNotEmpty
-                  ? _buildSearchResults()
-                  : _buildHomeList(),
+              child: _buildHomeList(),
             ),
           ],
         );
       }),
+          if (controller.canPost)
+            Positioned(
+              right: 16,
+              bottom: 16,
+              child: FloatingActionButton(
+                onPressed: _openNewChat,
+                backgroundColor: const Color(0xFF2563EB),
+                child: const Icon(Icons.add, color: Colors.white),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -213,7 +220,7 @@ class _ChatListViewState extends State<ChatListView> {
               onChanged: _onSearchChanged,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search messages, chats, people',
+                hintText: 'Search people and groups',
                 prefixIcon: const Icon(Icons.search, size: 20),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
@@ -233,35 +240,43 @@ class _ChatListViewState extends State<ChatListView> {
             ),
           ),
           const SizedBox(width: 4),
-          Obx(() {
-            if (!controller.canPost) return const SizedBox.shrink();
-            return IconButton(
-              tooltip: 'New chat',
-              icon: const Icon(Icons.add_comment_outlined),
-              color: const Color(0xFF2563EB),
-              onPressed: _openNewChat,
-            );
-          }),
         ],
       ),
     );
   }
 
   Widget _buildHomeList() {
-    final conversations = controller.orderedConversations;
+    final q = _query.trim().toLowerCase();
+    var conversations = controller.orderedConversations;
+    if (q.isNotEmpty) {
+      conversations = conversations
+          .where((c) =>
+              c.title.toLowerCase().contains(q) ||
+              (c.lastBody ?? '').toLowerCase().contains(q) ||
+              c.displayType.toLowerCase().contains(q))
+          .toList();
+    }
     final currentId = controller.currentUserId;
     final existingDirectIds = <String>{};
     for (final c in conversations) {
       final id = c.otherUserId?.toLowerCase();
       if (id != null) existingDirectIds.add(id);
     }
-    final people = controller.users
+    var people = controller.users
         .where((u) => u.id.toLowerCase() != currentId)
         .toList()
       ..sort((a, b) {
         if (a.isOnline != b.isOnline) return a.isOnline ? -1 : 1;
         return a.fullName.toLowerCase().compareTo(b.fullName.toLowerCase());
       });
+    if (q.isNotEmpty) {
+      people = people
+          .where((u) =>
+              u.fullName.toLowerCase().contains(q) ||
+              (u.email ?? '').toLowerCase().contains(q) ||
+              (u.role ?? '').toLowerCase().contains(q))
+          .toList();
+    }
     final newPeople =
         people.where((u) => !existingDirectIds.contains(u.id.toLowerCase())).toList();
 
@@ -305,12 +320,13 @@ class _ChatListViewState extends State<ChatListView> {
               for (final conv in conversations)
                 _buildConversationTile(conv),
             ],
-            if (newPeople.isNotEmpty || (conversations.isEmpty && people.isNotEmpty)) ...[
+            if (q.isNotEmpty
+                ? people.isNotEmpty
+                : (newPeople.isNotEmpty ||
+                    (conversations.isEmpty && people.isNotEmpty))) ...[
               _sectionHeader('PEOPLE'),
-              if (newPeople.isEmpty && people.isNotEmpty)
-                for (final user in people) _buildPersonTile(user)
-              else
-                for (final user in newPeople) _buildPersonTile(user),
+              for (final user in (q.isNotEmpty ? people : (newPeople.isEmpty ? people : newPeople)))
+                _buildPersonTile(user),
             ],
             if (!controller.isLoading.value &&
                 conversations.isEmpty &&
@@ -608,77 +624,5 @@ class _ChatListViewState extends State<ChatListView> {
           ),
       ],
     );
-  }
-
-  Widget _buildSearchResults() {
-    return Obx(() {
-      if (controller.isSearching.value) {
-        return const Center(child: CircularProgressIndicator());
-      }
-      if (controller.searchError.value.isNotEmpty) {
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              controller.searchError.value,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        );
-      }
-      final results = controller.searchResults;
-      if (results.isEmpty) {
-        return const Center(
-          child: Text(
-            'No messages found.',
-            style: TextStyle(color: AppColors.textMuted),
-          ),
-        );
-      }
-      return ListView.separated(
-        itemCount: results.length,
-        separatorBuilder: (_, __) => const Divider(height: 1, indent: 68),
-        itemBuilder: (context, index) {
-          final hit = results[index];
-          final existing = controller.conversationById(hit.conversationId);
-          return ListTile(
-            leading: CircleAvatar(
-              backgroundColor: const Color(0xFF2563EB),
-              child: Text(
-                _initials(hit.conversationTitle),
-                style: const TextStyle(color: Colors.white, fontSize: 13),
-              ),
-            ),
-            title: Text(
-              hit.conversationTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
-            subtitle: Text(
-              '${hit.authorName}: ${hit.body ?? ''}',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12.5),
-            ),
-            trailing: Text(
-              _formatTime(hit.createdAt),
-              style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
-            ),
-            onTap: () {
-              _clearSearch();
-              _openConversationById(
-                id: hit.conversationId,
-                title: hit.conversationTitle,
-                type: existing?.type ?? 'Direct',
-                otherUserId: existing?.otherUserId,
-                otherUserName:
-                    existing?.isDirect == true ? existing?.title : null,
-              );
-            },
-          );
-        },
-      );
-    });
   }
 }

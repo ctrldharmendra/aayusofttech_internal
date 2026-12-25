@@ -3,7 +3,8 @@
 
 
 class Approutes {
-static String spalsh = "/splash"; 
+static String spalsh = "/splash";
+static String onboarding = "/onboarding";
 static String login = "/login";
 static String changePassword = "/changePassword";
 static String forgotPassword = "/forgotPassword";
