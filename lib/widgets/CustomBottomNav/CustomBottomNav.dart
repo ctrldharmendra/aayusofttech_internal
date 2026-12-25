@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 class CustomBottomNav extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
+  final int chatUnread;
 
   const CustomBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.chatUnread = 0,
   });
 
   final List<IconData> icons = const [
@@ -52,12 +54,42 @@ class CustomBottomNav extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    icons[index],
-                    size: 22,
-                    color: isSelected
-                        ? const Color(0xFF1764E8)
-                        : const Color(0xFF9CA3AF),
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Icon(
+                        icons[index],
+                        size: 22,
+                        color: isSelected
+                            ? const Color(0xFF1764E8)
+                            : const Color(0xFF9CA3AF),
+                      ),
+                      if (index == 3 && chatUnread > 0)
+                        Positioned(
+                          right: -10,
+                          top: -5,
+                          child: Container(
+                            constraints: const BoxConstraints(minWidth: 16),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEF4444),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              chatUnread > 99 ? '99+' : '$chatUnread',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 3),
                   Text(

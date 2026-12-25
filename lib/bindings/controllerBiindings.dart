@@ -1,4 +1,5 @@
 import 'package:aayuemployeetracking/controllers/auth/authController.dart';
+import 'package:aayuemployeetracking/controllers/chats/chat_call_controller.dart';
 import 'package:aayuemployeetracking/controllers/chats/chat_controllers.dart';
 import 'package:aayuemployeetracking/controllers/storage/storageController.dart';
 import 'package:aayuemployeetracking/controllers/tasks/tasks_controller.dart';
@@ -11,5 +12,6 @@ void dependencies(){
   Get.put<Storagecontroller>(Storagecontroller(), permanent: true);
   Get.put<TasksController>(TasksController(), permanent: true);
   Get.put<ChatControllers>(ChatControllers(), permanent: true);
+  Get.put<ChatCallController>(ChatCallController(), permanent: true);
 }
 }

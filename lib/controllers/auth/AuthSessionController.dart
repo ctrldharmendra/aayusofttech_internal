@@ -1,3 +1,5 @@
+import 'package:aayuemployeetracking/controllers/chats/chat_controllers.dart';
+import 'package:aayuemployeetracking/services/notifications/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -36,6 +38,16 @@ if (isDialogShowing) {
   }
 
   Future<void> logout() async {
+    // Stop the hub, timers, and calls, then unregister the push token while
+    // the access token is still valid.
+    if (Get.isRegistered<ChatControllers>()) {
+      try {
+        await Get.find<ChatControllers>().stop();
+      } catch (_) {}
+    }
+    try {
+      await ChatNotificationService.unregisterDevice();
+    } catch (_) {}
     await storage.remove('accessToken');
     await storage.remove('refreshToken');
 

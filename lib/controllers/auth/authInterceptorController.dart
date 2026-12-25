@@ -1,5 +1,6 @@
 
 import 'package:aayuemployeetracking/controllers/auth/AuthSessionController.dart';
+import 'package:aayuemployeetracking/controllers/chats/chat_controllers.dart';
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -31,8 +32,15 @@ class Authinterceptorcontroller extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    // Only handle 401 responses
+    // Only handle 401 responses with an empty body (expired JWT). A 401 with
+    // a JSON body is an authorization failure and must not trigger refresh.
+    final body = err.response?.data;
+    final hasEmptyBody = body == null ||
+        (body is String && body.trim().isEmpty) ||
+        (body is Map && body.isEmpty) ||
+        (body is List && body.isEmpty);
     if (err.response?.statusCode != 401 ||
+        !hasEmptyBody ||
         err.requestOptions.extra['retried'] == true ||
         err.requestOptions.path.contains('/auth/refresh')) {
       return handler.next(err);
@@ -96,6 +104,13 @@ class Authinterceptorcontroller extends Interceptor {
     // Save new tokens
     await storage.write('accessToken', newAccessToken);
     await storage.write('refreshToken', newRefreshToken);
+
+    // Reconnect the chat hub with the new access token.
+    if (Get.isRegistered<ChatControllers>()) {
+      try {
+        Get.find<ChatControllers>().reconnectHub();
+      } catch (_) {}
+    }
 
     return newAccessToken;
   }

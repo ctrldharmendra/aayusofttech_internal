@@ -3,7 +3,6 @@ import 'package:aayuemployeetracking/controllers/storage/storageController.dart'
 import 'package:aayuemployeetracking/layouts/main_layout.dart';
 import 'package:aayuemployeetracking/models/auth/authModel.dart';
 import 'package:aayuemployeetracking/models/auth/loginModel.dart';
-import 'package:aayuemployeetracking/routes/appRoutes.dart';
 import 'package:aayuemployeetracking/services/auth/authService.dart';
 import 'package:aayuemployeetracking/utils/appColors.dart';
 import 'package:aayuemployeetracking/views/home/home.dart';
@@ -70,6 +69,9 @@ class Authcontroller extends GetxController {
           accessToken: loginUser.data!.accessToken!,
           refreshToken: loginUser.data!.refreshToken!,
         );
+
+        // Load the profile and permissions before the chat starts.
+        await authMe();
 
         Get.snackbar(
           "Success!",

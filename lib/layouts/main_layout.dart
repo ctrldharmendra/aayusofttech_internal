@@ -1,6 +1,8 @@
 
+import 'package:aayuemployeetracking/controllers/chats/chat_controllers.dart';
 import 'package:aayuemployeetracking/views/chats/chat_lists_view.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:aayuemployeetracking/widgets/CustomBottomNav/CustomBottomNav.dart';
 import 'package:aayuemployeetracking/widgets/drawer/appDrawer.dart';
 import 'package:aayuemployeetracking/views/home/home.dart';
@@ -37,6 +39,24 @@ class _MainLayoutState extends State<MainLayout> {
 ];
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (Get.isRegistered<ChatControllers>()) {
+        Get.find<ChatControllers>().start();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    if (Get.isRegistered<ChatControllers>()) {
+      Get.find<ChatControllers>().stop();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: scaffoldKey,
@@ -58,14 +78,20 @@ class _MainLayoutState extends State<MainLayout> {
         children: pages,
       ),
 
-      bottomNavigationBar: CustomBottomNav(
-        currentIndex: currentIndex,
-        onTap: (index) {
-          setState(() {
-            currentIndex = index;
-          });
-        },
-      ),
+      bottomNavigationBar: Obx(() {
+        final unread = Get.isRegistered<ChatControllers>()
+            ? Get.find<ChatControllers>().totalUnread
+            : 0;
+        return CustomBottomNav(
+          currentIndex: currentIndex,
+          chatUnread: unread,
+          onTap: (index) {
+            setState(() {
+              currentIndex = index;
+            });
+          },
+        );
+      }),
     );
   }
 }
