@@ -1,4 +1,4 @@
-
+import 'package:aayuemployeetracking/services/device_registration/device_registration_service.dart';
 import 'package:aayuemployeetracking/controllers/storage/storageController.dart';
 import 'package:aayuemployeetracking/layouts/main_layout.dart';
 import 'package:aayuemployeetracking/models/auth/authModel.dart';
@@ -69,6 +69,9 @@ class Authcontroller extends GetxController {
           accessToken: loginUser.data!.accessToken!,
           refreshToken: loginUser.data!.refreshToken!,
         );
+
+        DeviceRegistrationService.registerCurrentDevice();
+        DeviceRegistrationService.listenToTokenRefresh();
 
         // Load the profile and permissions before the chat starts.
         await authMe();
@@ -222,37 +225,39 @@ class Authcontroller extends GetxController {
       final userNameText = userName.text;
       final fullNameText = fullName.text.trim();
 
-    if (emailText.isEmpty || fullNameText.isEmpty || userNameText.isEmpty) {
-      Get.snackbar(
-        'Missing Fields',
-        'All Fields are required',
-        colorText: AppColors.danger,
-        backgroundColor: AppColors.dangerBg,
-        animationDuration: const Duration(milliseconds: 10),
-        duration: const Duration(seconds: 5),
+      if (emailText.isEmpty || fullNameText.isEmpty || userNameText.isEmpty) {
+        Get.snackbar(
+          'Missing Fields',
+          'All Fields are required',
+          colorText: AppColors.danger,
+          backgroundColor: AppColors.dangerBg,
+          animationDuration: const Duration(milliseconds: 10),
+          duration: const Duration(seconds: 5),
+        );
+        return;
+      }
+
+      isLoading.value = true;
+      validationError.value = "";
+      var response = await Authservice.updateProfile(
+        emailText,
+        userNameText,
+        fullNameText,
       );
-      return;
-    }
 
-isLoading.value=true;
-validationError.value="";
-var response  = await Authservice.updateProfile(emailText, userNameText, fullNameText);
-
-if (response.data['success'] == true) {
-  Get.snackbar(
-    "Success!",
-    response.data['message'] ?? "Profile updated successfully",
-    backgroundColor: AppColors.successBg,
-    colorText: AppColors.success,
-  );
+      if (response.data['success'] == true) {
+        Get.snackbar(
+          "Success!",
+          response.data['message'] ?? "Profile updated successfully",
+          backgroundColor: AppColors.successBg,
+          colorText: AppColors.success,
+        );
         Get.offAll(() => Home());
-}
-return;
-
-
-    }  on DioException catch (e) {
+      }
+      return;
+    } on DioException catch (e) {
       isLoading.value = false;
-        validationError.value = e.message ?? "Something went wrong.";
+      validationError.value = e.message ?? "Something went wrong.";
     } finally {
       isLoading.value = false;
     }
@@ -270,5 +275,3 @@ return;
     validationError.value = "";
   }
 }
-
-
