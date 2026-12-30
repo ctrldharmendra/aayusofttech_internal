@@ -9,6 +9,7 @@ class AttendenceController extends GetxController {
   final RxString validationError = ''.obs;
 
   final Rxn<GlobalModelDart> summaryOfUser = Rxn<GlobalModelDart>();
+  final Rxn<GlobalModelDart> attendenceOfUser = Rxn<GlobalModelDart>();
 
   // USER SUMMARY
   Future<void> userSummary() async {
@@ -23,6 +24,24 @@ class AttendenceController extends GetxController {
     } on DioException catch (e) {
       debugPrint('STATUS: ${e.response?.statusCode}');
       validationError.value = e.message ?? 'Failed to load summary';
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  // ATTENDENCE OF ONE MONTH
+  Future<void> attendenceOfOneMonth() async {
+    try {
+      isLoading.value = true;
+      validationError.value = '';
+      final response = await AttendenceServices.attendenceOfOneMonth();
+
+      if (response.data['success'] == true) {
+        attendenceOfUser.value = GlobalModelDart.fromJson(response.data);
+      }
+    } on DioException catch (e) {
+      debugPrint('STATUS: ${e.response?.statusCode}');
+      validationError.value = e.message ?? 'Failed to load attendence';
     } finally {
       isLoading.value = false;
     }

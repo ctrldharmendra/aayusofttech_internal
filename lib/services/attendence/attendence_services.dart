@@ -16,6 +16,15 @@ class AttendenceServices {
     return response;
   }
 
+  // ATTENDENCE OF A MONTH
+  static Future attendenceOfOneMonth() async {
+    final storageController = Get.find<Storagecontroller>();
+    final accessToken = storageController.getAccessToken();
 
-
+    var response = await Apiconnect.dio.get(
+      "/attendance/me?from=2026-11-1&to=2026-12-30",
+      options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+    );
+    return response;
+  }
 }

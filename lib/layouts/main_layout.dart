@@ -1,4 +1,5 @@
 import 'package:aayuemployeetracking/controllers/chats/chat_controllers.dart';
+import 'package:aayuemployeetracking/views/attendence/attendence_view.dart';
 import 'package:aayuemployeetracking/views/chats/chat_lists_view.dart';
 import 'package:aayuemployeetracking/views/tasks/assigned_tasks_view.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +24,7 @@ class _MainLayoutState extends State<MainLayout> {
 
   final List<Widget> pages = const [
     Home(),
-    Center(child: Text('Attendance Screen')),
+    AttendenceView(),
     AssignedTasksView(),
     ChatListView(),
     Center(child: Text('Leave Screen')),

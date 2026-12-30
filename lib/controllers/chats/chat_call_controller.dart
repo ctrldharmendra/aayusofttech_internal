@@ -78,16 +78,16 @@ class ChatCallController extends GetxController {
   }
 
   Map<String, dynamic> _callToMap(ChatCall call) => {
-        'id': call.id,
-        'callerUserId': call.callerUserId,
-        'calleeUserId': call.calleeUserId,
-        'callerName': call.callerName,
-        'calleeName': call.calleeName,
-        'status': call.status,
-        'startedAt': call.startedAt?.toUtc().toIso8601String(),
-        'answeredAt': call.answeredAt?.toUtc().toIso8601String(),
-        'endedAt': call.endedAt?.toUtc().toIso8601String(),
-      };
+    'id': call.id,
+    'callerUserId': call.callerUserId,
+    'calleeUserId': call.calleeUserId,
+    'callerName': call.callerName,
+    'calleeName': call.calleeName,
+    'status': call.status,
+    'startedAt': call.startedAt?.toUtc().toIso8601String(),
+    'answeredAt': call.answeredAt?.toUtc().toIso8601String(),
+    'endedAt': call.endedAt?.toUtc().toIso8601String(),
+  };
 
   Future<void> pollIncoming() async {
     if (activeCall.value != null || incomingCall.value != null) return;
@@ -202,7 +202,11 @@ class ChatCallController extends GetxController {
     unawaited(ChatNotificationService.cancelCallNotification(call.id));
     try {
       await ChatServices.updateCallStatus(call.id, 'Rejected');
-      await ChatServices.postSignal(call.id, signalType: 'hangup', payload: '{}');
+      await ChatServices.postSignal(
+        call.id,
+        signalType: 'hangup',
+        payload: '{}',
+      );
     } catch (_) {}
     await _cleanup();
   }
@@ -300,9 +304,7 @@ class ChatCallController extends GetxController {
       return;
     }
     final incoming = incomingCall.value;
-    if (incoming != null &&
-        incoming.id == callId &&
-        signalType == 'hangup') {
+    if (incoming != null && incoming.id == callId && signalType == 'hangup') {
       _finishFromRemote('Missed');
     }
   }
@@ -472,8 +474,7 @@ class ChatCallController extends GetxController {
                 ? (map['sdpMLineIndex'] as num).toInt()
                 : null,
           );
-          if (candidate.candidate == null ||
-              candidate.candidate!.isEmpty) {
+          if (candidate.candidate == null || candidate.candidate!.isEmpty) {
             return;
           }
           if (_remoteDescriptionSet) {
@@ -538,8 +539,7 @@ class ChatCallController extends GetxController {
     _ringTimeoutTimer = null;
     _signalPollTimer?.cancel();
     _signalPollTimer = null;
-    final callId =
-        activeCall.value?.id ?? incomingCall.value?.id ?? '';
+    final callId = activeCall.value?.id ?? incomingCall.value?.id ?? '';
     // Close the call screen while the call data is still set, so the screen
     // never renders an empty (black) scaffold while it is being removed.
     _closeScreen();
