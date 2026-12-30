@@ -1,6 +1,7 @@
 import 'package:aayuemployeetracking/controllers/auth/authController.dart';
 import 'package:aayuemployeetracking/routes/appRoutes.dart';
 import 'package:aayuemployeetracking/utils/appColors.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:aayuemployeetracking/utils/appSize.dart';
 import 'package:aayuemployeetracking/widgets/textField/customTextField.dart';
 import 'package:flutter/material.dart';
@@ -17,8 +18,9 @@ class Loginview extends GetView<Authcontroller> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.bgMidBright,
+      backgroundColor: c.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(

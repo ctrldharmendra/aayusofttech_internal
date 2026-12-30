@@ -1,6 +1,6 @@
 import 'package:aayuemployeetracking/controllers/chats/chat_controllers.dart';
 import 'package:aayuemployeetracking/models/chats/chat_models.dart';
-import 'package:aayuemployeetracking/utils/appColors.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:aayuemployeetracking/views/chats/chat_conversation_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -97,12 +97,13 @@ class _NewChatViewState extends State<NewChatView> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.bgMidBright,
+      backgroundColor: c.background,
       appBar: AppBar(
         title: Text((widget.groupOnly || isGroup) ? 'New Group' : 'New Chat'),
         backgroundColor: Colors.white,
-        foregroundColor: AppColors.textOnBright,
+        foregroundColor: c.text,
         elevation: 0.5,
         surfaceTintColor: Colors.white,
         actions: [
@@ -191,7 +192,7 @@ class _NewChatViewState extends State<NewChatView> {
                     hintText: 'Group name',
                     prefixIcon: const Icon(Icons.group_outlined, size: 20),
                     filled: true,
-                    fillColor: const Color(0xFFF1F5F9),
+                    fillColor: c.surfaceAlt,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide.none,
@@ -217,7 +218,7 @@ class _NewChatViewState extends State<NewChatView> {
                         )
                       : null,
                   filled: true,
-                  fillColor: const Color(0xFFF1F5F9),
+                  fillColor: c.surfaceAlt,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 10),
                   border: OutlineInputBorder(
@@ -234,10 +235,10 @@ class _NewChatViewState extends State<NewChatView> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '${selectedIds.length} member${selectedIds.length == 1 ? '' : 's'} selected',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF2563EB),
+                      color: c.primaryStrong,
                     ),
                   ),
                 ),
@@ -261,7 +262,7 @@ class _NewChatViewState extends State<NewChatView> {
                                   children: [
                                     CircleAvatar(
                                       backgroundColor:
-                                          const Color(0xFF2563EB),
+                                          c.primaryStrong,
                                       child: Text(
                                         _initials(user.fullName),
                                         style: const TextStyle(
@@ -279,7 +280,7 @@ class _NewChatViewState extends State<NewChatView> {
                                         decoration: BoxDecoration(
                                           color: user.isOnline
                                               ? const Color(0xFF22C55E)
-                                              : const Color(0xFFCBD5E1),
+                                              : c.textMuted,
                                           shape: BoxShape.circle,
                                           border: Border.all(
                                             color: Colors.white,
@@ -301,7 +302,7 @@ class _NewChatViewState extends State<NewChatView> {
                                     fontSize: 12,
                                     color: user.isOnline
                                         ? const Color(0xFF16A34A)
-                                        : const Color(0xFF64748B),
+                                        : c.textSecondary,
                                   ),
                                 ),
                                 trailing: isGroup

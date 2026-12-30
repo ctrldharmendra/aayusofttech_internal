@@ -1,6 +1,6 @@
 import 'package:aayuemployeetracking/controllers/chats/chat_controllers.dart';
 import 'package:aayuemployeetracking/controllers/chats/chat_conversation_controller.dart';
-import 'package:aayuemployeetracking/utils/appColors.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -46,11 +46,12 @@ class _ForwardPickerViewState extends State<ForwardPickerView> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.bgMidBright,
+      backgroundColor: c.background,
       appBar: AppBar(
         title: const Text('Forward to'),
-        backgroundColor: AppColors.appBarBg,
+        backgroundColor: c.surface,
         actions: [
           TextButton(
             onPressed: sending ? null : _send,
@@ -71,7 +72,7 @@ class _ForwardPickerViewState extends State<ForwardPickerView> {
             .toList();
         return ListView(
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
               child: Text(
                 'CHATS',
@@ -79,7 +80,7 @@ class _ForwardPickerViewState extends State<ForwardPickerView> {
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1,
-                  color: Color(0xFF94A3B8),
+                  color: c.textMuted,
                 ),
               ),
             ),
@@ -106,7 +107,7 @@ class _ForwardPickerViewState extends State<ForwardPickerView> {
                           });
                         },
                 ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
               child: Text(
                 'PEOPLE',
@@ -114,7 +115,7 @@ class _ForwardPickerViewState extends State<ForwardPickerView> {
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1,
-                  color: Color(0xFF94A3B8),
+                  color: c.textMuted,
                 ),
               ),
             ),

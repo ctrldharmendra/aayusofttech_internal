@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:aayuemployeetracking/controllers/chats/chat_controllers.dart';
 import 'package:aayuemployeetracking/models/chats/chat_models.dart';
-import 'package:aayuemployeetracking/utils/appColors.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:aayuemployeetracking/views/chats/chat_conversation_view.dart';
 import 'package:aayuemployeetracking/views/chats/new_chat_view.dart';
 import 'package:flutter/material.dart';
@@ -139,8 +139,9 @@ class _ChatListViewState extends State<ChatListView> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
-      color: AppColors.bgMidBright,
+      color: c.background,
       child: Stack(
         children: [
           Obx(() {
@@ -162,24 +163,24 @@ class _ChatListViewState extends State<ChatListView> {
               if (!controller.isHubConnected.value) {
                 return Container(
                   width: double.infinity,
-                  color: const Color(0xFFFEF3C7),
+                  color: c.warningBg,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 6,
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         width: 12,
                         height: 12,
                         child: CircularProgressIndicator(strokeWidth: 1.8),
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Text(
                         'Reconnecting live updates…',
                         style: TextStyle(
                           fontSize: 11.5,
-                          color: Color(0xFF92400E),
+                          color: c.warningText,
                         ),
                       ),
                     ],
@@ -200,7 +201,7 @@ class _ChatListViewState extends State<ChatListView> {
               bottom: 16,
               child: FloatingActionButton(
                 onPressed: _openNewChat,
-                backgroundColor: const Color(0xFF2563EB),
+                backgroundColor: c.primaryStrong,
                 child: const Icon(Icons.add, color: Colors.white),
               ),
             ),
@@ -210,6 +211,7 @@ class _ChatListViewState extends State<ChatListView> {
   }
 
   Widget _buildSearchHeader() {
+    final c = context.colors;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 8, 6),
       child: Row(
@@ -229,7 +231,7 @@ class _ChatListViewState extends State<ChatListView> {
                       )
                     : null,
                 filled: true,
-                fillColor: const Color(0xFFF1F5F9),
+                fillColor: c.surfaceAlt,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 border: OutlineInputBorder(
@@ -246,6 +248,7 @@ class _ChatListViewState extends State<ChatListView> {
   }
 
   Widget _buildHomeList() {
+    final c = context.colors;
     final q = _query.trim().toLowerCase();
     var conversations = controller.orderedConversations;
     if (q.isNotEmpty) {
@@ -316,35 +319,35 @@ class _ChatListViewState extends State<ChatListView> {
                 ),
               ),
             if (conversations.isNotEmpty) ...[
-              _sectionHeader('CHATS'),
+              _sectionHeader('CHATS', c),
               for (final conv in conversations)
-                _buildConversationTile(conv),
+                _buildConversationTile(conv, c),
             ],
             if (q.isNotEmpty
                 ? people.isNotEmpty
                 : (newPeople.isNotEmpty ||
                     (conversations.isEmpty && people.isNotEmpty))) ...[
-              _sectionHeader('PEOPLE'),
+              _sectionHeader('PEOPLE', c),
               for (final user in (q.isNotEmpty ? people : (newPeople.isEmpty ? people : newPeople)))
-                _buildPersonTile(user),
+                _buildPersonTile(user, c),
             ],
             if (!controller.isLoading.value &&
                 conversations.isEmpty &&
                 people.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 90),
                 child: Column(
                   children: [
                     Icon(
                       Icons.chat_bubble_outline,
                       size: 46,
-                      color: Color(0xFFCBD5E1),
+                      color: c.textMuted,
                     ),
                     SizedBox(height: 10),
                     Text(
                       'No chats yet. Start a conversation from People.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textMuted),
+                      style: TextStyle(color: c.textMuted),
                     ),
                   ],
                 ),
@@ -355,22 +358,22 @@ class _ChatListViewState extends State<ChatListView> {
     );
   }
 
-  Widget _sectionHeader(String label) {
+  Widget _sectionHeader(String label, AppPalette c) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
           letterSpacing: 1,
-          color: Color(0xFF94A3B8),
+          color: c.textMuted,
         ),
       ),
     );
   }
 
-  Widget _buildConversationTile(InboxConversation conv) {
+  Widget _buildConversationTile(InboxConversation conv, AppPalette c) {
     final color =
         _avatarColors[conv.id.hashCode.abs() % _avatarColors.length];
     final currentId = controller.currentUserId;
@@ -384,7 +387,7 @@ class _ChatListViewState extends State<ChatListView> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
-            _avatar(conv.title, color, online: conv.isDirect ? conv.isOnline : null),
+            _avatar(conv.title, color, c, online: conv.isDirect ? conv.isOnline : null),
             const SizedBox(width: 13),
             Expanded(
               child: Column(
@@ -397,10 +400,10 @@ class _ChatListViewState extends State<ChatListView> {
                           conv.isGroup ? conv.title : conv.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textOnBright,
+                            color: c.text,
                           ),
                         ),
                       ),
@@ -410,7 +413,7 @@ class _ChatListViewState extends State<ChatListView> {
                           child: Icon(
                             Icons.group,
                             size: 13,
-                            color: Colors.grey.shade500,
+                            color: c.textMuted,
                           ),
                         ),
                       if (conv.isRecord && conv.recordType != null)
@@ -422,15 +425,15 @@ class _ChatListViewState extends State<ChatListView> {
                               vertical: 1,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEEF2FF),
+                              color: c.primarySoft,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               conv.displayType,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF4338CA),
+                                color: c.infoText,
                               ),
                             ),
                           ),
@@ -446,10 +449,10 @@ class _ChatListViewState extends State<ChatListView> {
                           child: Icon(
                             Icons.done_all,
                             size: 14,
-                            color: (conv.lastReceiptStatus ?? '').toLowerCase() ==
+                                                            color: (conv.lastReceiptStatus ?? '').toLowerCase() ==
                                     'read'
                                 ? const Color(0xFF0EA5E9)
-                                : const Color(0xFF94A3B8),
+                                : c.textMuted,
                           ),
                         ),
                       Expanded(
@@ -460,8 +463,8 @@ class _ChatListViewState extends State<ChatListView> {
                           style: TextStyle(
                             fontSize: 12.5,
                             color: conv.unreadCount > 0
-                                ? const Color(0xFF334155)
-                                : const Color(0xFF64748B),
+                                ? c.text
+                                : c.textSecondary,
                             fontWeight: conv.unreadCount > 0
                                 ? FontWeight.w600
                                 : FontWeight.normal,
@@ -482,8 +485,8 @@ class _ChatListViewState extends State<ChatListView> {
                   style: TextStyle(
                     fontSize: 11,
                     color: conv.unreadCount > 0
-                        ? const Color(0xFF2563EB)
-                        : const Color(0xFF94A3B8),
+                        ? c.primaryStrong
+                        : c.textMuted,
                     fontWeight: conv.unreadCount > 0
                         ? FontWeight.w600
                         : FontWeight.normal,
@@ -498,7 +501,7 @@ class _ChatListViewState extends State<ChatListView> {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2563EB),
+                      color: c.primaryStrong,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
@@ -531,7 +534,7 @@ class _ChatListViewState extends State<ChatListView> {
     return body;
   }
 
-  Widget _buildPersonTile(ChatUser user) {
+  Widget _buildPersonTile(ChatUser user, AppPalette c) {
     final color =
         _avatarColors[user.id.hashCode.abs() % _avatarColors.length];
     return InkWell(
@@ -540,7 +543,7 @@ class _ChatListViewState extends State<ChatListView> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         child: Row(
           children: [
-            _avatar(user.fullName, color, online: user.isOnline),
+            _avatar(user.fullName, color, c, online: user.isOnline),
             const SizedBox(width: 13),
             Expanded(
               child: Column(
@@ -550,10 +553,10 @@ class _ChatListViewState extends State<ChatListView> {
                     user.fullName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textOnBright,
+                      color: c.text,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -565,19 +568,19 @@ class _ChatListViewState extends State<ChatListView> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 12,
-                      color: user.isOnline
+                                                color: user.isOnline
                           ? const Color(0xFF16A34A)
-                          : const Color(0xFF64748B),
+                          : c.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
             if (controller.canPost)
-              const Icon(
+              Icon(
                 Icons.chat_bubble_outline,
                 size: 18,
-                color: Color(0xFF94A3B8),
+                color: c.textMuted,
               ),
           ],
         ),
@@ -585,7 +588,7 @@ class _ChatListViewState extends State<ChatListView> {
     );
   }
 
-  Widget _avatar(String name, Color color, {bool? online}) {
+  Widget _avatar(String name, Color color, AppPalette c, {bool? online}) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -616,9 +619,9 @@ class _ChatListViewState extends State<ChatListView> {
               decoration: BoxDecoration(
                 color: online
                     ? const Color(0xFF22C55E)
-                    : const Color(0xFFCBD5E1),
+                    : c.textMuted,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
+                border: Border.all(color: c.surface, width: 2),
               ),
             ),
           ),

@@ -1,4 +1,4 @@
-import 'package:aayuemployeetracking/utils/appColors.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:aayuemployeetracking/utils/appSize.dart';
 import 'package:flutter/material.dart';
 
@@ -27,9 +27,10 @@ class _DashboardSkeletonState extends State<DashboardSkeleton>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
+        final c = context.colors;
         final t = _controller.value;
-        final baseColor = const Color(0xFFE6EAF0);
-        final highlightColor = const Color(0xFFF6F8FB);
+        final baseColor = c.surfaceAlt;
+        final highlightColor = c.surfaceAlt2;
 
         Widget bone({
           double? width,
@@ -75,7 +76,7 @@ class _DashboardSkeletonState extends State<DashboardSkeleton>
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFECEFF4)),
+                  border: Border.all(color: c.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,7 +109,7 @@ class _DashboardSkeletonState extends State<DashboardSkeleton>
                     ),
 
                     const SizedBox(height: 20),
-                    const Divider(height: 1, color: Color(0xFFE5E7EB)),
+                    Divider(height: 1, color: c.border),
                     const SizedBox(height: 18),
 
                     // Username row
@@ -148,7 +149,7 @@ class _DashboardSkeletonState extends State<DashboardSkeleton>
                     ),
 
                     const SizedBox(height: 22),
-                    const Divider(height: 1, color: Color(0xFFE5E7EB)),
+                    Divider(height: 1, color: c.border),
                     const SizedBox(height: 18),
 
                     // Permissions footer row

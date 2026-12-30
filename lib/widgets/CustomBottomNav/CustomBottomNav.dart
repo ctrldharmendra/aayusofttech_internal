@@ -1,4 +1,5 @@
 
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class CustomBottomNav extends StatelessWidget {
@@ -33,13 +34,16 @@ class CustomBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
+    final selectedColor = c.primary;
+    final unselectedColor = c.textMuted;
     return Container(
       height: 65,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: c.navSurface,
         border: Border(
           top: BorderSide(
-            color: Color(0xFFE5E7EB),
+            color: c.divider,
             width: 0.8,
           ),
         ),
@@ -61,8 +65,8 @@ class CustomBottomNav extends StatelessWidget {
                         icons[index],
                         size: 22,
                         color: isSelected
-                            ? const Color(0xFF1764E8)
-                            : const Color(0xFF9CA3AF),
+                            ? selectedColor
+                            : unselectedColor,
                       ),
                       if (index == 3 && chatUnread > 0)
                         Positioned(
@@ -100,8 +104,8 @@ class CustomBottomNav extends StatelessWidget {
                           ? FontWeight.bold
                           : FontWeight.normal,
                       color: isSelected
-                          ? const Color(0xFF1764E8)
-                          : const Color(0xFF9CA3AF),
+                          ? selectedColor
+                          : unselectedColor,
                     ),
                   ),
                 ],

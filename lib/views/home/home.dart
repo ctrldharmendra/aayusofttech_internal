@@ -2,6 +2,7 @@ import 'package:aayuemployeetracking/controllers/attendence/attendence_controlle
 import 'package:aayuemployeetracking/controllers/auth/authController.dart';
 import 'package:aayuemployeetracking/utils/apiConnect/apiConnect.dart';
 import 'package:aayuemployeetracking/utils/appColors.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:aayuemployeetracking/utils/appSize.dart';
 import 'package:aayuemployeetracking/utils/location_helper.dart';
 import 'package:aayuemployeetracking/widgets/skeletons/dashboard_skeleton.dart';
@@ -26,7 +27,7 @@ class Home extends StatelessWidget {
     });
 
     return Scaffold(
-      backgroundColor: AppColors.bgMidBright,
+      backgroundColor: context.colors.background,
       body: RefreshIndicator(
         onRefresh: () async {
           await Future.wait([
@@ -227,8 +228,9 @@ class _AttendanceHomeDashboardViewState
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FC),
+      backgroundColor: c.pageMuted,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
@@ -250,10 +252,10 @@ class _AttendanceHomeDashboardViewState
                       children: [
                         Text(
                           _greeting,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF64748B),
+                            color: c.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -261,10 +263,10 @@ class _AttendanceHomeDashboardViewState
                           widget.userName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
+                            color: c.text,
                             letterSpacing: -0.6,
                             height: 1.1,
                           ),
@@ -274,20 +276,20 @@ class _AttendanceHomeDashboardViewState
                   ),
                   const SizedBox(width: 12),
                   Material(
-                    color: Colors.white,
+                    color: c.surface,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
-                      side: const BorderSide(color: Color(0xFFE5EAF2)),
+                      side: BorderSide(color: c.border),
                     ),
                     child: InkWell(
                       onTap: widget.onNotificationsTap,
                       borderRadius: BorderRadius.circular(18),
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 54,
                         height: 54,
                         child: Icon(
                           Icons.notifications_none_rounded,
-                          color: Color(0xFF1E3A8A),
+                          color: c.primary,
                           size: 24,
                         ),
                       ),
@@ -302,14 +304,14 @@ class _AttendanceHomeDashboardViewState
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: c.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0xFFE6ECF4)),
-                  boxShadow: const [
+                  border: Border.all(color: c.border),
+                  boxShadow: [
                     BoxShadow(
-                      color: Color(0x0A0F172A),
+                      color: c.text.withValues(alpha: 0.04),
                       blurRadius: 16,
-                      offset: Offset(0, 6),
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
@@ -321,10 +323,10 @@ class _AttendanceHomeDashboardViewState
                         Expanded(
                           child: Text(
                             widget.dateLabel.toUpperCase(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF64748B),
+                              color: c.textSecondary,
                               letterSpacing: 0.8,
                             ),
                           ),
@@ -335,15 +337,15 @@ class _AttendanceHomeDashboardViewState
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE8F8EF),
+                            color: c.successBg,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
                             widget.statusLabel,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF15803D),
+                              color: c.successText,
                             ),
                           ),
                         ),
@@ -354,20 +356,20 @@ class _AttendanceHomeDashboardViewState
                       widget.isCheckedIn
                           ? 'Checked in · ${widget.checkTimeLabel}'
                           : 'Checked out · ${widget.checkTimeLabel}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 25,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF0F172A),
+                        color: c.text,
                         letterSpacing: -0.4,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       widget.workedSummary,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF64748B),
+                        color: c.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 18),
@@ -381,13 +383,13 @@ class _AttendanceHomeDashboardViewState
                             : _handleCheckToggle,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: widget.isCheckActionDisabled
-                              ? const Color(0xFFCBD5E1)
+                              ? c.textMuted
                               : widget.isCheckedIn
-                              ? const Color(0xFFE11D48)
-                              : AppColors.primary,
+                              ? c.dangerText
+                              : c.primaryStrong,
                           foregroundColor: Colors.white,
-                          disabledBackgroundColor: const Color(0xFFE2E8F0),
-                          disabledForegroundColor: const Color(0xFF64748B),
+                          disabledBackgroundColor: c.surfaceAlt,
+                          disabledForegroundColor: c.textSecondary,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(18),
@@ -435,24 +437,24 @@ class _AttendanceHomeDashboardViewState
                     label: 'OPEN TASKS',
                     value: '${widget.openTasksCount}',
                     icon: Icons.format_list_bulleted_rounded,
-                    iconColor: const Color(0xFF2563EB),
-                    iconBg: const Color(0xFFEEF3FF),
+                    iconColor: c.primary,
+                    iconBg: c.primarySoft,
                     onTap: widget.onOpenTasksTap,
                   ),
                   _MetricCard(
                     label: 'PENDING LEAVE REQUESTS',
                     value: '${widget.leaveCount}',
                     icon: Icons.calendar_today_rounded,
-                    iconColor: const Color(0xFFB45309),
-                    iconBg: const Color(0xFFFEF3E7),
+                    iconColor: c.warningText,
+                    iconBg: c.warningBg,
                     onTap: widget.onLeaveTap,
                   ),
                   _MetricCard(
                     label: 'ASSIGNED ASSETS',
                     value: '${widget.toApproveCount}',
                     icon: Icons.check_rounded,
-                    iconColor: const Color(0xFF16A34A),
-                    iconBg: const Color(0xFFE9F8EF),
+                    iconColor: c.successText,
+                    iconBg: c.successBg,
                     onTap: widget.onToApproveTap,
                   ),
                   // _MetricCard(
@@ -492,8 +494,10 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Material(
-      color: Colors.white,
+      color: c.surface,
       borderRadius: BorderRadius.circular(24),
       child: InkWell(
         onTap: onTap,
@@ -502,12 +506,12 @@ class _MetricCard extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: const Color(0xFFE6ECF4)),
-            boxShadow: const [
+            border: Border.all(color: c.border),
+            boxShadow: [
               BoxShadow(
-                color: Color(0x080F172A),
+                color: c.text.withValues(alpha: 0.03),
                 blurRadius: 12,
-                offset: Offset(0, 4),
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -518,28 +522,36 @@ class _MetricCard extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: iconBg,
+                  color: isDark
+                      ? iconColor.withValues(alpha: 0.16)
+                      : iconBg,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(icon, color: iconColor, size: 22),
+                child: Icon(
+                  icon,
+                  color: isDark
+                      ? Color.lerp(iconColor, Colors.white, 0.35)!
+                      : iconColor,
+                  size: 22,
+                ),
               ),
               const Spacer(),
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF64748B),
+                  color: c.textSecondary,
                   letterSpacing: 0.7,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF0F172A),
+                  color: c.text,
                   height: 1.05,
                 ),
               ),

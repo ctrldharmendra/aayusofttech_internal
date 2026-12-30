@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 
 class CustomTextField extends StatelessWidget {
   final String hintText;
@@ -23,6 +24,7 @@ class CustomTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
@@ -33,7 +35,7 @@ class CustomTextField extends StatelessWidget {
         prefixIcon: Icon(prefixIcon),
         suffixIcon: suffixIcon,
         filled: true,
-        fillColor: Colors.grey.shade100,
+        fillColor: c.surfaceAlt,
 
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -43,14 +45,14 @@ class CustomTextField extends StatelessWidget {
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(
-            color: Colors.grey.shade300,
+            color: c.border,
           ),
         ),
 
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(
-            color: Colors.blue,
+            color: c.primaryStrong,
             width: 1.5,
           ),
         ),

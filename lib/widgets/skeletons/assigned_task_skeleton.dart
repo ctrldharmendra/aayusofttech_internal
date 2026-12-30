@@ -1,4 +1,5 @@
 import 'package:aayuemployeetracking/utils/appSize.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class AssignedTasksSkeleton extends StatefulWidget {
@@ -28,9 +29,10 @@ class _AssignedTasksSkeletonState extends State<AssignedTasksSkeleton>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
+        final c = context.colors;
         final t = _controller.value;
-        const baseColor = Color(0xFFE6EAF0);
-        const highlightColor = Color(0xFFF6F8FB);
+        final baseColor = c.surfaceAlt;
+        final highlightColor = c.surfaceAlt2;
 
         Widget bone({
           double? width,
@@ -47,7 +49,7 @@ class _AssignedTasksSkeletonState extends State<AssignedTasksSkeleton>
               gradient: LinearGradient(
                 begin: Alignment(-1.6 + t * 3.2, -0.3),
                 end: Alignment(-0.6 + t * 3.2, 0.3),
-                colors: const [baseColor, highlightColor, baseColor],
+                colors: [baseColor, highlightColor, baseColor],
                 stops: const [0.1, 0.5, 0.9],
               ),
             ),

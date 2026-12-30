@@ -1,5 +1,6 @@
 import 'package:aayuemployeetracking/controllers/tasks/tasks_controller.dart';
 import 'package:aayuemployeetracking/utils/appColors.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:aayuemployeetracking/utils/appSize.dart';
 import 'package:aayuemployeetracking/widgets/skeletons/assigned_task_skeleton.dart';
 import 'package:flutter/material.dart';
@@ -83,20 +84,21 @@ class _AssignedTasksViewState extends State<AssignedTasksView> {
     }
   }
 
-  Color _statusBg(String status) {
+  Color _statusBg(String status, AppPalette c) {
     switch (status) {
       case 'Completed':
-        return AppColors.successBg;
+        return c.successBg;
       case 'In Progress':
-        return const Color(0xFFE8F0FE);
+        return c.infoBg;
       case 'On Hold':
-        return const Color(0xFFFDECEC);
+        return c.dangerBg;
       default:
-        return const Color(0xFFFFF4E5);
+        return c.warningBg;
     }
   }
 
-  Widget _statusChips() {
+  Widget _statusChips(BuildContext context) {
+    final c = context.colors;
     return SizedBox(
       height: 40,
       child: ListView.separated(
@@ -118,10 +120,10 @@ class _AssignedTasksViewState extends State<AssignedTasksView> {
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.primary : Colors.white,
+                color: isSelected ? c.primaryStrong : c.surface,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: isSelected ? AppColors.primary : AppColors.glassBorder,
+                  color: isSelected ? c.primaryStrong : c.border,
                 ),
               ),
               child: Text(
@@ -129,7 +131,7 @@ class _AssignedTasksViewState extends State<AssignedTasksView> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: isSelected ? Colors.white : AppColors.textOnBright,
+                  color: isSelected ? Colors.white : c.text,
                 ),
               ),
             ),
@@ -141,6 +143,7 @@ class _AssignedTasksViewState extends State<AssignedTasksView> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return GetBuilder<TasksController>(
       initState: (_) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -149,7 +152,7 @@ class _AssignedTasksViewState extends State<AssignedTasksView> {
       },
       builder: (controller) {
         return Scaffold(
-          backgroundColor: AppColors.bgMidBright,
+          backgroundColor: c.background,
           body: Column(
             children: [
               Padding(
@@ -181,25 +184,25 @@ class _AssignedTasksViewState extends State<AssignedTasksView> {
                           )
                         : null,
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: c.surface,
                     contentPadding: const EdgeInsets.symmetric(vertical: 14),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: AppColors.glassBorder),
+                      borderSide: BorderSide(color: c.border),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: AppColors.glassBorder),
+                      borderSide: BorderSide(color: c.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.primary),
+                      borderSide: BorderSide(color: c.primary),
                     ),
                   ),
                 ),
               ),
 
-              _statusChips(),
+              _statusChips(context),
 
               const SizedBox(height: 10),
 
@@ -241,13 +244,13 @@ class _AssignedTasksViewState extends State<AssignedTasksView> {
                                   (task['status'] ?? 'Pending').toString();
 
                               return Card(
-                                color: Colors.white,
-                                elevation: 1,
+                                color: c.surface,
+                                elevation: 0,
                                 margin: const EdgeInsets.only(bottom: 12),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
                                   side: BorderSide(
-                                    color: AppColors.glassBorder,
+                                    color: c.border,
                                   ),
                                 ),
                                 child: Padding(
@@ -258,26 +261,26 @@ class _AssignedTasksViewState extends State<AssignedTasksView> {
                                     children: [
                                       Text(
                                         task['name'] ?? 'Untitled Task',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w600,
-                                          color: AppColors.textOnBright,
+                                          color: c.text,
                                         ),
                                       ),
                                       const SizedBox(height: 6),
                                       Text(
                                         task['projectName'] ?? 'No Project',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
-                                          color: Colors.grey,
+                                          color: c.textSecondary,
                                         ),
                                       ),
                                       const SizedBox(height: 12),
                                       Text(
                                         task['description'] ?? '',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
-                                          color: AppColors.textOnBright2,
+                                          color: c.text,
                                         ),
                                       ),
                                       const SizedBox(height: 14),
@@ -302,7 +305,7 @@ class _AssignedTasksViewState extends State<AssignedTasksView> {
                                               vertical: 5,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: _statusBg(status),
+                                              color: _statusBg(status, c),
                                               borderRadius:
                                                   BorderRadius.circular(20),
                                             ),
@@ -333,7 +336,7 @@ class _AssignedTasksViewState extends State<AssignedTasksView> {
                                           ),
                                           label: const Text('Log Work'),
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor: AppColors.primary,
+                                            backgroundColor: c.primaryStrong,
                                             foregroundColor: Colors.white,
                                             elevation: 0,
                                             padding: const EdgeInsets.symmetric(

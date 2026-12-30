@@ -1,5 +1,5 @@
 import 'package:aayuemployeetracking/routes/appRoutes.dart';
-import 'package:aayuemployeetracking/utils/appColors.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -53,8 +53,9 @@ class _OnboardingViewState extends State<OnboardingView> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.bgMidBright,
+      backgroundColor: c.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -77,7 +78,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(p.icon, size: 96, color: AppColors.primary),
+                        Icon(p.icon, size: 96, color: c.primaryStrong),
                         const SizedBox(height: 24),
                         Text(
                           p.title,
@@ -115,7 +116,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                         height: 8,
                         decoration: BoxDecoration(
                           color: i == _page
-                              ? AppColors.primary
+                              ? c.primaryStrong
                               : Colors.black26,
                           borderRadius: BorderRadius.circular(4),
                         ),

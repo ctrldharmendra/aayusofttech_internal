@@ -6,6 +6,8 @@ import 'package:get/get.dart';
 import 'package:aayuemployeetracking/widgets/CustomBottomNav/CustomBottomNav.dart';
 import 'package:aayuemployeetracking/widgets/drawer/appDrawer.dart';
 import 'package:aayuemployeetracking/views/home/home.dart';
+import 'package:aayuemployeetracking/views/more/more_view.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key});
@@ -25,7 +27,7 @@ class _MainLayoutState extends State<MainLayout> {
     AssignedTasksView(),
     ChatListView(),
     Center(child: Text('Leave Screen')),
-    Center(child: Text('More Screen')),
+    MoreView(),
   ];
 
   // A tab is built only after the user opens it for the first time.
@@ -63,6 +65,7 @@ class _MainLayoutState extends State<MainLayout> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: scaffoldKey,
+      backgroundColor: context.colors.background,
 
       appBar: AppBar(
         title: Text(titles[currentIndex]),

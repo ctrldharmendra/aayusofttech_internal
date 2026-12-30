@@ -2,6 +2,7 @@ import 'package:aayuemployeetracking/routes/appRoutes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:aayuemployeetracking/utils/appColors.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:aayuemployeetracking/controllers/auth/authSessionController.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -9,32 +10,33 @@ class AppDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Drawer(
-      backgroundColor: Colors.white,
+      backgroundColor: c.surface,
       width: 290,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // HEADER
-            const Padding(
-              padding: EdgeInsets.fromLTRB(22, 30, 22, 25),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 30, 22, 25),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'AYU Employee',
                     style: TextStyle(
-                      color: AppColors.textOnBright,
+                      color: c.text,
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  SizedBox(height: 5),
+                  const SizedBox(height: 5),
                   Text(
                     'EMPLOYEE MANAGEMENT',
                     style: TextStyle(
-                      color: Colors.grey,
+                      color: c.textMuted,
                       fontSize: 10,
                       letterSpacing: 1.2,
                     ),
@@ -43,7 +45,7 @@ class AppDrawer extends StatelessWidget {
               ),
             ),
 
-            const Divider(color: Color(0xFFEEEEEE)),
+            Divider(color: c.divider),
 
             // MENU TITLE
             // const Padding(
@@ -60,10 +62,12 @@ class AppDrawer extends StatelessWidget {
             // ),
 
             // MENU ITEMS
-            _drawerItem(title: 'Home', route: Approutes.home),
+            _drawerItem(context, c, title: 'Home', route: Approutes.home),
 
             // _drawerItem(title: 'My assigned Tasks', route: Approutes.assignedTasks),
             _drawerItem(
+              context,
+              c,
               title: 'Change Password',
               route: Approutes.changePassword,
             ),
@@ -76,7 +80,7 @@ class AppDrawer extends StatelessWidget {
             // _drawerItem(title: 'Settings', route: '/settings'),
             const Spacer(),
 
-            const Divider(color: Color(0xFFEEEEEE)),
+            Divider(color: c.divider),
 
             // LOGOUT
             InkWell(
@@ -116,11 +120,11 @@ class AppDrawer extends StatelessWidget {
               ),
             ),
 
-            const Padding(
-              padding: EdgeInsets.fromLTRB(22, 0, 22, 20),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 0, 22, 20),
               child: Text(
                 'Version 1.0.0',
-                style: TextStyle(color: Colors.grey, fontSize: 11),
+                style: TextStyle(color: c.textMuted, fontSize: 11),
               ),
             ),
           ],
@@ -129,7 +133,12 @@ class AppDrawer extends StatelessWidget {
     );
   }
 
-  Widget _drawerItem({required String title, required String route}) {
+  Widget _drawerItem(
+    BuildContext context,
+    AppPalette c, {
+    required String title,
+    required String route,
+  }) {
     final bool selected = Get.currentRoute == route;
     // print("${Get.currentRoute} ROUTE");
     // print("${route} SELECTED");
@@ -149,13 +158,13 @@ class AppDrawer extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFEFF6FF) : Colors.transparent,
+            color: selected ? c.primarySoft : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
             title,
             style: TextStyle(
-              color: selected ? AppColors.primary : AppColors.textOnBright,
+              color: selected ? c.primary : c.text,
               fontSize: 14,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             ),

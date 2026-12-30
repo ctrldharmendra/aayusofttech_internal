@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:aayuemployeetracking/bindings/controllerBiindings.dart';
 import 'package:aayuemployeetracking/controllers/auth/AuthSessionController.dart';
+import 'package:aayuemployeetracking/controllers/theme/theme_controller.dart';
 import 'package:aayuemployeetracking/routes/appPages.dart';
 import 'package:aayuemployeetracking/services/notifications/notification_service.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:aayuemployeetracking/views/auth/loginView.dart';
 import 'package:aayuemployeetracking/layouts/main_layout.dart';
 import 'package:aayuemployeetracking/views/miscellaneous/splashView.dart';
@@ -16,6 +18,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
   Get.put(AuthSessionController());
+  final themeController = Get.put(ThemeController(), permanent: true);
 
   // Prepare the high priority notification channels early so pushes and
   // incoming calls can show immediately.
@@ -40,10 +43,15 @@ void main() async {
   runApp(
     RequestsInspector(
       enabled: true,
-      child: GetMaterialApp(
-        initialBinding: Controllerbiindings(),
-        home: home,
-        getPages: Apppages.routes,
+      child: Obx(
+        () => GetMaterialApp(
+          initialBinding: Controllerbiindings(),
+          home: home,
+          getPages: Apppages.routes,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: themeController.themeMode.value,
+        ),
       ),
     ),
   );

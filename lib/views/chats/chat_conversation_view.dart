@@ -2,6 +2,7 @@ import 'package:aayuemployeetracking/controllers/chats/chat_call_controller.dart
 import 'package:aayuemployeetracking/controllers/chats/chat_conversation_controller.dart';
 import 'package:aayuemployeetracking/models/chats/chat_models.dart';
 import 'package:aayuemployeetracking/utils/appColors.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:aayuemployeetracking/views/chats/chat_members_view.dart';
 import 'package:aayuemployeetracking/views/chats/forward_picker_view.dart';
 import 'package:flutter/material.dart';
@@ -156,11 +157,12 @@ class _ChatConversationViewState extends State<ChatConversationView> {
   }
 
   void _showSharedFiles() {
+    final c = context.colors;
     controller.loadSharedFiles();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: c.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -224,13 +226,14 @@ class _ChatConversationViewState extends State<ChatConversationView> {
   }
 
   void _showMessageActions(ChatMessage message) {
+    final c = context.colors;
     final mine =
         message.authorUserId.toLowerCase() == controller.currentUserId;
     final canPost = controller.canPost;
     final notDeleted = !message.isDeleted;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: c.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -259,12 +262,12 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                             height: 44,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF1F5F9),
+                              color: c.surfaceAlt,
                               shape: BoxShape.circle,
                             ),
                             child: Text(
                               emoji,
-                              style: const TextStyle(fontSize: 22),
+                              style: TextStyle(fontSize: 22),
                             ),
                           ),
                         ),
@@ -470,8 +473,9 @@ class _ChatConversationViewState extends State<ChatConversationView> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.bgMidBright,
+      backgroundColor: c.background,
       appBar: _buildAppBar(),
       body: Column(
         children: [
@@ -483,11 +487,12 @@ class _ChatConversationViewState extends State<ChatConversationView> {
   }
 
   PreferredSizeWidget _buildAppBar() {
+    final c = context.colors;
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: c.surface,
       elevation: 0.5,
-      surfaceTintColor: Colors.white,
-      foregroundColor: AppColors.textOnBright,
+      surfaceTintColor: c.surface,
+      foregroundColor: c.text,
       titleSpacing: 0,
       title: Obx(() {
         final detail = controller.detail.value;
@@ -505,10 +510,10 @@ class _ChatConversationViewState extends State<ChatConversationView> {
           children: [
             CircleAvatar(
               radius: 18,
-              backgroundColor: const Color(0xFF2563EB),
+              backgroundColor: c.primaryStrong,
               child: Text(
                 _initials(controller.title),
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.white,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -525,10 +530,10 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                     controller.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textOnBright,
+                      color: c.text,
                     ),
                   ),
                   Row(
@@ -542,7 +547,7 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                           decoration: BoxDecoration(
                             color: online
                                 ? const Color(0xFF22C55E)
-                                : const Color(0xFFCBD5E1),
+                                : c.textMuted,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -551,9 +556,9 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                           subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.textMuted,
+                            color: c.textMuted,
                           ),
                         ),
                       ),
@@ -609,6 +614,7 @@ class _ChatConversationViewState extends State<ChatConversationView> {
   }
 
   Widget _buildMessageList() {
+    final c = context.colors;
     return Obx(() {
       if (controller.isLoading.value && controller.messages.isEmpty) {
         return const Center(child: CircularProgressIndicator());
@@ -640,16 +646,16 @@ class _ChatConversationViewState extends State<ChatConversationView> {
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             SizedBox(height: MediaQuery.of(context).size.height * 0.22),
-            const Icon(
+            Icon(
               Icons.chat_bubble_outline,
               size: 48,
-              color: Color(0xFFCBD5E1),
+              color: c.textMuted,
             ),
             const SizedBox(height: 12),
-            const Center(
+            Center(
               child: Text(
                 'No messages yet. Say hello!',
-                style: TextStyle(color: AppColors.textMuted),
+                style: TextStyle(color: c.textMuted),
               ),
             ),
           ],
@@ -695,15 +701,15 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
+                        color: c.surfaceAlt,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         _dayLabel(message.createdAt),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textMuted,
+                          color: c.textMuted,
                         ),
                       ),
                     ),
@@ -718,14 +724,15 @@ class _ChatConversationViewState extends State<ChatConversationView> {
   }
 
   Widget _buildMessageBubble(ChatMessage message) {
+    final c = context.colors;
     final mine =
         message.authorUserId.toLowerCase() == controller.currentUserId;
     final isGroup = !controller.isDirect;
     final bubbleColor = mine
-        ? const Color(0xFF2563EB)
-        : const Color(0xFFF1F5F9);
-    final textColor = mine ? Colors.white : AppColors.textOnBright;
-    final mutedColor = mine ? Colors.white70 : AppColors.textMuted;
+        ? c.primaryStrong
+        : c.surfaceAlt;
+    final textColor = mine ? Colors.white : c.text;
+    final mutedColor = mine ? Colors.white70 : c.textMuted;
 
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
@@ -760,10 +767,10 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                       padding: const EdgeInsets.only(bottom: 3),
                       child: Text(
                         message.authorName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF2563EB),
+                          color: c.primaryStrong,
                         ),
                       ),
                     ),
@@ -862,8 +869,9 @@ class _ChatConversationViewState extends State<ChatConversationView> {
   }
 
   Widget _buildReplyQuote(ChatMessage message, bool mine) {
-    final accent = mine ? Colors.white : const Color(0xFF2563EB);
-    final textColor = mine ? Colors.white70 : AppColors.textMuted;
+    final c = context.colors;
+    final accent = mine ? Colors.white : c.primaryStrong;
+    final textColor = mine ? Colors.white70 : c.textMuted;
     String preview;
     if (message.replyToDeleted) {
       preview = 'This message was deleted';
@@ -896,7 +904,7 @@ class _ChatConversationViewState extends State<ChatConversationView> {
         decoration: BoxDecoration(
           color: mine
               ? Colors.white.withValues(alpha: 0.14)
-              : Colors.white,
+              : c.surface,
           border: Border(
             left: BorderSide(color: accent, width: 3),
           ),
@@ -910,7 +918,7 @@ class _ChatConversationViewState extends State<ChatConversationView> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: mine ? Colors.white : const Color(0xFF2563EB),
+                color: mine ? Colors.white : c.primaryStrong,
               ),
             ),
             if (preview.isNotEmpty)
@@ -927,10 +935,11 @@ class _ChatConversationViewState extends State<ChatConversationView> {
   }
 
   Widget _buildAttachmentChip(ChatAttachment attachment, bool mine) {
+    final c = context.colors;
     final bg = mine
         ? Colors.white.withValues(alpha: 0.16)
-        : Colors.white;
-    final fg = mine ? Colors.white : AppColors.textOnBright;
+        : c.surface;
+    final fg = mine ? Colors.white : c.text;
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: InkWell(
@@ -966,7 +975,7 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                         _formatSize(attachment.fileSizeBytes),
                         style: TextStyle(
                           fontSize: 10.5,
-                          color: mine ? Colors.white70 : AppColors.textMuted,
+                          color: mine ? Colors.white70 : c.textMuted,
                         ),
                       ),
                   ],
@@ -982,13 +991,14 @@ class _ChatConversationViewState extends State<ChatConversationView> {
   }
 
   Widget _buildReactionChip(ChatMessage message, ChatReaction reaction, bool mine) {
+    final c = context.colors;
     final chipBg = reaction.mine
-        ? (mine ? Colors.white.withValues(alpha: 0.28) : const Color(0xFFDBEAFE))
-        : (mine ? Colors.white.withValues(alpha: 0.14) : Colors.white);
+        ? (mine ? Colors.white.withValues(alpha: 0.28) : c.primarySoft)
+        : (mine ? Colors.white.withValues(alpha: 0.14) : c.surface);
     final borderColor = reaction.mine
-        ? (mine ? Colors.white70 : const Color(0xFF93C5FD))
+        ? (mine ? Colors.white70 : c.primary)
         : Colors.transparent;
-    final textColor = mine ? Colors.white : AppColors.textOnBright;
+    final textColor = mine ? Colors.white : c.text;
     return InkWell(
       borderRadius: BorderRadius.circular(999),
       onTap: controller.canPost
@@ -1010,30 +1020,32 @@ class _ChatConversationViewState extends State<ChatConversationView> {
   }
 
   Widget _buildTicks(String? receiptStatus) {
+    final c = context.colors;
     final status = (receiptStatus ?? '').toLowerCase();
     final read = status == 'read';
     return Icon(
       Icons.done_all,
       size: 15,
-      color: read ? const Color(0xFF22D3EE) : Colors.white60,
+      color: read ? c.primary : Colors.white60,
     );
   }
 
   Widget _buildComposer() {
+    final c = context.colors;
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFE5E9F0))),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.border)),
       ),
       child: SafeArea(
         top: false,
         child: !controller.canPost
-            ? const Padding(
+            ? Padding(
                 padding: EdgeInsets.all(14),
                 child: Text(
                   'You can read this chat, but you do not have permission to send messages.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 12, color: c.textMuted),
                 ),
               )
             : Obx(() {
@@ -1046,10 +1058,10 @@ class _ChatConversationViewState extends State<ChatConversationView> {
               if (reply != null)
                 Container(
                   padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF8FAFC),
+                  decoration: BoxDecoration(
+                    color: c.surfaceAlt2,
                     border: Border(
-                      bottom: BorderSide(color: Color(0xFFE5E9F0)),
+                      bottom: BorderSide(color: c.border),
                     ),
                   ),
                   child: Row(
@@ -1058,7 +1070,7 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                         width: 3,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF2563EB),
+                          color: c.primaryStrong,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -1069,10 +1081,10 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                           children: [
                             Text(
                               'Replying to ${reply.authorName}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF2563EB),
+                                color: c.primaryStrong,
                               ),
                             ),
                             Text(
@@ -1083,9 +1095,9 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                                       : 'Attachment'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12.5,
-                                color: AppColors.textMuted,
+                                color: c.textMuted,
                               ),
                             ),
                           ],
@@ -1112,7 +1124,7 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                       return Container(
                         padding: const EdgeInsets.only(left: 10, right: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: c.surfaceAlt,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Row(
@@ -1121,7 +1133,7 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                             Icon(
                               _fileIcon(file.name),
                               size: 17,
-                              color: AppColors.textOnBright,
+                              color: c.text,
                             ),
                             const SizedBox(width: 6),
                             ConstrainedBox(
@@ -1134,16 +1146,16 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                                     file.name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                   Text(
                                     _formatSize(file.sizeBytes),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 10,
-                                      color: AppColors.textMuted,
+                                      color: c.textMuted,
                                     ),
                                   ),
                                 ],
@@ -1183,7 +1195,7 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                         decoration: InputDecoration(
                           hintText: 'Type a message',
                           filled: true,
-                          fillColor: const Color(0xFFF1F5F9),
+                          fillColor: c.surfaceAlt,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 10,
@@ -1201,7 +1213,7 @@ class _ChatConversationViewState extends State<ChatConversationView> {
                       width: 42,
                       height: 42,
                       child: Material(
-                        color: const Color(0xFF2563EB),
+                        color: c.primaryStrong,
                         shape: const CircleBorder(),
                         child: InkWell(
                           customBorder: const CircleBorder(),

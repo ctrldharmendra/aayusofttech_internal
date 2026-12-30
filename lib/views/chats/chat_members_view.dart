@@ -2,6 +2,7 @@ import 'package:aayuemployeetracking/controllers/chats/chat_controllers.dart';
 import 'package:aayuemployeetracking/controllers/chats/chat_conversation_controller.dart';
 import 'package:aayuemployeetracking/models/chats/chat_models.dart';
 import 'package:aayuemployeetracking/utils/appColors.dart';
+import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -146,12 +147,13 @@ class ChatMembersView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final inbox = Get.find<ChatControllers>();
     return Scaffold(
-      backgroundColor: AppColors.bgMidBright,
+      backgroundColor: c.background,
       appBar: AppBar(
         title: const Text('Members'),
-        backgroundColor: AppColors.appBarBg,
+        backgroundColor: c.surface,
         actions: [
           Obx(() {
             if (!inbox.canManageChannel) return const SizedBox.shrink();
@@ -179,7 +181,7 @@ class ChatMembersView extends StatelessWidget {
                             member.userId.toLowerCase() == inbox.currentUserId;
                         return ListTile(
                           leading: CircleAvatar(
-                            backgroundColor: const Color(0xFF2563EB),
+                            backgroundColor: c.primaryStrong,
                             child: Text(
                               _initials(member.fullName),
                               style: const TextStyle(color: Colors.white),
@@ -210,15 +212,15 @@ class ChatMembersView extends StatelessWidget {
                                     vertical: 3,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFEEF2FF),
+                                    color: c.primarySoft,
                                     borderRadius: BorderRadius.circular(999),
                                   ),
-                                  child: const Text(
+                                  child: Text(
                                     'Owner',
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF4338CA),
+                                      color: c.infoText,
                                     ),
                                   ),
                                 ),
