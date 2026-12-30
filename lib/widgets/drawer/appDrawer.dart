@@ -1,4 +1,3 @@
-
 import 'package:aayuemployeetracking/routes/appRoutes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -61,10 +60,13 @@ class AppDrawer extends StatelessWidget {
             // ),
 
             // MENU ITEMS
-            _drawerItem(title: 'Home',   route: Approutes.home,),
+            _drawerItem(title: 'Home', route: Approutes.home),
 
-            _drawerItem(title: 'My assigned Tasks', route: Approutes.assignedTasks),
-            _drawerItem(title: 'Change Password', route: Approutes.changePassword),
+            // _drawerItem(title: 'My assigned Tasks', route: Approutes.assignedTasks),
+            _drawerItem(
+              title: 'Change Password',
+              route: Approutes.changePassword,
+            ),
             // _drawerItem(title: 'My Profile', route: '/profile'),
 
             // _drawerItem(title: 'Attendance', route: '/attendance'),
@@ -72,7 +74,6 @@ class AppDrawer extends StatelessWidget {
             // _drawerItem(title: 'Leave Management', route: '/leave'),
 
             // _drawerItem(title: 'Settings', route: '/settings'),
-
             const Spacer(),
 
             const Divider(color: Color(0xFFEEEEEE)),
@@ -90,10 +91,13 @@ class AppDrawer extends StatelessWidget {
                         child: const Text('Close'),
                       ),
                       TextButton(
-                        onPressed: () async{
+                        onPressed: () async {
                           await AuthSessionController().logout();
                         },
-                        child: const Text('Logout', style: TextStyle(color: AppColors.danger),),
+                        child: const Text(
+                          'Logout',
+                          style: TextStyle(color: AppColors.danger),
+                        ),
                       ),
                     ],
                   ),
@@ -125,9 +129,8 @@ class AppDrawer extends StatelessWidget {
     );
   }
 
-  Widget _drawerItem({required String title,required String route,}) {
-
-  final bool selected = Get.currentRoute == route;
+  Widget _drawerItem({required String title, required String route}) {
+    final bool selected = Get.currentRoute == route;
     // print("${Get.currentRoute} ROUTE");
     // print("${route} SELECTED");
 
@@ -152,7 +155,7 @@ class AppDrawer extends StatelessWidget {
           child: Text(
             title,
             style: TextStyle(
-              color: selected  ? AppColors.primary : AppColors.textOnBright,
+              color: selected ? AppColors.primary : AppColors.textOnBright,
               fontSize: 14,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             ),

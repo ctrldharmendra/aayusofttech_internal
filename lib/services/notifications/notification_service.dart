@@ -53,7 +53,8 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     // Firebase options are not configured on this build.
   }
   final parsed = ChatNotificationService.parseRemoteMessage(message);
-  final isCall = parsed.event == 'incomingCall' ||
+  final isCall =
+      parsed.event == 'incomingCall' ||
       parsed.event == 'callUpdated' ||
       parsed.event == 'callRinging';
   // A visible FCM notification is already shown by Android on the high
@@ -86,8 +87,9 @@ class ChatNotificationService {
 
   static Future<void> init() async {
     if (_initialized) return;
-    const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
     const darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
@@ -114,8 +116,10 @@ class ChatNotificationService {
   static Future<void> _createChannels() async {
     if (!Platform.isAndroid) return;
     try {
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       await android?.createNotificationChannel(
         const AndroidNotificationChannel(
           kChatMessageChannelId,
@@ -194,8 +198,7 @@ class ChatNotificationService {
     }
     final messaging = FirebaseMessaging.instance;
     try {
-      await messaging
-          .setForegroundNotificationPresentationOptions(
+      await messaging.setForegroundNotificationPresentationOptions(
         alert: true,
         badge: true,
         sound: true,
@@ -221,8 +224,10 @@ class ChatNotificationService {
   /// Requests notification permission on Android 13+ and iOS.
   static Future<void> requestPermission() async {
     try {
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       await android?.requestNotificationsPermission();
       await android?.requestFullScreenIntentPermission();
     } catch (_) {}
@@ -260,13 +265,15 @@ class ChatNotificationService {
       } else {
         return;
       }
+
+      // writing pushtoken after login in storage
       final box = GetStorage();
       await box.write('pushToken', pushToken);
       final platform = Platform.isAndroid
           ? 'Android'
           : Platform.isIOS
-              ? 'iOS'
-              : Platform.operatingSystem;
+          ? 'iOS'
+          : Platform.operatingSystem;
       await Apiconnect.dio.post(
         '/devices',
         data: {
@@ -282,10 +289,31 @@ class ChatNotificationService {
   }
 
   /// Unregisters this device on logout. Call before clearing the token.
+  // static Future<void> unregisterDevice() async {
+  //   try {
+  //     final box = GetStorage();
+  //     final token = box.read('pushToken')?.toString();
+  //     if (token != null && token.trim().isNotEmpty) {
+  //       try {
+  //         await Apiconnect.dio.post(
+  //           '/devices/unregister',
+  //           data: {'pushToken': token.trim()},
+  //         );
+  //       } catch (_) {}
+  //     }
+  //     await box.remove('pushToken');
+  //   } catch (_) {}
+  // }
+
   static Future<void> unregisterDevice() async {
     try {
       final box = GetStorage();
-      final token = box.read('pushToken')?.toString();
+      String? token = box.read('pushToken')?.toString();
+
+      if (token == null || token.trim().isEmpty) {
+        token = await FirebaseMessaging.instance.getToken();
+      }
+
       if (token != null && token.trim().isNotEmpty) {
         try {
           await Apiconnect.dio.post(
@@ -294,10 +322,10 @@ class ChatNotificationService {
           );
         } catch (_) {}
       }
+
       await box.remove('pushToken');
     } catch (_) {}
   }
-
   // --------------------------------------------------------- REMOTE PUSHES
 
   static Future<void> _handleForegroundMessage(RemoteMessage message) async {
@@ -316,20 +344,19 @@ class ChatNotificationService {
       conversationId: parsed.conversationId,
       messageId: parsed.messageId,
       call: parsed.call,
-      raw: {
-        ...Map<String, dynamic>.from(message.data),
-        ...parsed.payload,
-      },
+      raw: {...Map<String, dynamic>.from(message.data), ...parsed.payload},
     );
     _deliverTap(tap);
   }
 
   static Future<void> showFromRemoteMessage(RemoteMessage message) async {
     final parsed = parseRemoteMessage(message);
-    final isCall = parsed.event == 'incomingCall' ||
+    final isCall =
+        parsed.event == 'incomingCall' ||
         parsed.event == 'callRinging' ||
         parsed.event == 'callUpdated';
-    final isMessage = parsed.event == 'messageReceived' ||
+    final isMessage =
+        parsed.event == 'messageReceived' ||
         parsed.event == 'inboxUpdated' ||
         parsed.event == 'chatMessage' ||
         parsed.event.isEmpty;
@@ -338,18 +365,21 @@ class ChatNotificationService {
     String title;
     String body;
     if (isCall) {
-      final caller = parsed.payload['callerName']?.toString() ??
+      final caller =
+          parsed.payload['callerName']?.toString() ??
           parsed.call['callerName']?.toString() ??
           message.notification?.title ??
           'Someone';
       title = message.notification?.title ?? 'Incoming call';
       body = message.notification?.body ?? '$caller is calling you';
     } else {
-      title = message.notification?.title ??
+      title =
+          message.notification?.title ??
           parsed.payload['authorName']?.toString() ??
           parsed.payload['conversationTitle']?.toString() ??
           'New message';
-      body = message.notification?.body ??
+      body =
+          message.notification?.body ??
           parsed.payload['preview']?.toString() ??
           parsed.payload['body']?.toString() ??
           'You have a new message';
@@ -362,12 +392,16 @@ class ChatNotificationService {
       'call': parsed.call,
       'payload': parsed.payload,
     });
+    // Message alerts use one id per conversation, the same id
+    // `cancelMessageNotification` removes, so opening the chat clears it.
     await showLocalNotification(
-      id: _stableId(parsed.call['id']?.toString().isNotEmpty == true
-          ? 'call_${parsed.call['id']}'
-          : (parsed.messageId.isNotEmpty
-              ? 'msg_${parsed.messageId}'
-              : 'chat_${parsed.conversationId}')),
+      id: _stableId(
+        parsed.call['id']?.toString().isNotEmpty == true
+            ? 'call_${parsed.call['id']}'
+            : (parsed.conversationId.isNotEmpty
+                  ? 'chat_${parsed.conversationId}'
+                  : 'msg_${parsed.messageId}'),
+      ),
       title: title,
       body: body,
       isCall: isCall,
@@ -399,9 +433,14 @@ class ChatNotificationService {
                   ? const RawResourceAndroidNotificationSound('ring')
                   : null,
               enableVibration: true,
-              vibrationPattern: Int64List.fromList(
-                const [0, 800, 400, 800, 400, 1500],
-              ),
+              vibrationPattern: Int64List.fromList(const [
+                0,
+                800,
+                400,
+                800,
+                400,
+                1500,
+              ]),
               visibility: NotificationVisibility.public,
               category: AndroidNotificationCategory.call,
               fullScreenIntent: true,
@@ -498,21 +537,37 @@ class ChatNotificationService {
     );
   }
 
+  /// Removes the call alert. The FCM notification Android shows on its own
+  /// (while the app is in the background) has an id we cannot know, so all app
+  /// notifications are cleared as well.
   static Future<void> cancelCallNotification([String? callId]) async {
     final id = callId != null && callId.isNotEmpty
         ? _stableId('call_$callId')
         : _lastCallNotificationId;
-    if (id == null) return;
     _lastCallNotificationId = null;
     try {
-      await _plugin.cancel(id);
+      if (id != null) await _plugin.cancel(id);
+      await _plugin.cancelAll();
     } catch (_) {}
   }
 
+  /// Removes the chat alert for [conversationId].
+  ///
+  /// Notifications shown by FCM while the app was in the background are owned
+  /// by Android and carry an unknown id, so all app notifications are cleared
+  /// too. That keeps the notification center clean as soon as a chat is open.
   static Future<void> cancelMessageNotification(String conversationId) async {
     if (conversationId.isEmpty) return;
     try {
       await _plugin.cancel(_stableId('chat_$conversationId'));
+      await _plugin.cancelAll();
+    } catch (_) {}
+  }
+
+  /// Removes every notification posted by this app.
+  static Future<void> cancelAllNotifications() async {
+    try {
+      await _plugin.cancelAll();
     } catch (_) {}
   }
 
@@ -530,8 +585,8 @@ class ChatNotificationService {
     final payload = _asMap(map['payload']);
     final tap = ChatNotificationTap(
       event: (map['event'] ?? payload['event'] ?? '').toString(),
-      conversationId:
-          (map['conversationId'] ?? payload['conversationId'] ?? '').toString(),
+      conversationId: (map['conversationId'] ?? payload['conversationId'] ?? '')
+          .toString(),
       messageId: (map['messageId'] ?? payload['messageId'] ?? '').toString(),
       call: callMap.isNotEmpty ? callMap : payload,
       raw: map,
@@ -565,8 +620,8 @@ class ChatNotificationService {
     var event = (data['event'] ?? payload['event'] ?? '').toString();
     final conversationId =
         (payload['conversationId'] ?? data['conversationId'] ?? '').toString();
-    final messageId =
-        (payload['messageId'] ?? data['messageId'] ?? '').toString();
+    final messageId = (payload['messageId'] ?? data['messageId'] ?? '')
+        .toString();
 
     Map<String, dynamic> call = {};
     for (final candidate in [

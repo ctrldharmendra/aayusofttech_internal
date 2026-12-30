@@ -1,8 +1,11 @@
 import 'package:aayuemployeetracking/controllers/attendence/attendence_controller.dart';
 import 'package:aayuemployeetracking/controllers/auth/authController.dart';
+import 'package:aayuemployeetracking/utils/apiConnect/apiConnect.dart';
 import 'package:aayuemployeetracking/utils/appColors.dart';
 import 'package:aayuemployeetracking/utils/appSize.dart';
+import 'package:aayuemployeetracking/utils/location_helper.dart';
 import 'package:aayuemployeetracking/widgets/skeletons/dashboard_skeleton.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -12,7 +15,8 @@ class Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Authcontroller authController = Get.find<Authcontroller>();
-    final AttendenceController attendenceController = Get.find<AttendenceController>();
+    final AttendenceController attendenceController =
+        Get.find<AttendenceController>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.wait([
@@ -37,53 +41,105 @@ class Home extends StatelessWidget {
                 attendenceController.isLoading.value) {
               return const DashboardSkeleton();
             }
-        
+
             final user = authController.currentUser.value?.data;
             final rawSummary = attendenceController.summaryOfUser.value?.data;
-            final summary = rawSummary is Map ? Map<String, dynamic>.from(rawSummary) : <String, dynamic>{};
-            final attendanceToday = summary['attendanceToday'] is Map ? Map<String, dynamic>.from(summary['attendanceToday']) : <String, dynamic>{};
-        
-                print("${summary} SUMMARY");
-        
+            final summary = rawSummary is Map
+                ? Map<String, dynamic>.from(rawSummary)
+                : <String, dynamic>{};
+            final attendanceToday = summary['attendanceToday'] is Map
+                ? Map<String, dynamic>.from(summary['attendanceToday'])
+                : <String, dynamic>{};
+
+            final bool canNotDoCheckInOrOut =
+                !(attendanceToday['canCheckIn'] == true ||
+                    attendanceToday['canCheckOut'] == true);
             final bool isCheckedIn = attendanceToday['canCheckOut'] == true;
-            final String checkTime =(summary['checkInTime'] ?? summary['checkOutTime'] ?? '--:--').toString();
-
-
+            final String checkTime =
+                (summary['checkInTime'] ?? summary['checkOutTime'] ?? '--:--')
+                    .toString();
 
             // Format workedMinutes (e.g., 321 -> "Worked 5h 21m · Office clock")
-final int workedMinutes = (attendanceToday['workedMinutes'] as num?)?.toInt() ?? 0;
-final int hours = workedMinutes ~/ 60;
-final int mins = workedMinutes % 60;
-final String workedSummary = 'Worked ${hours}h ${mins}m · Office clock';
+            final int workedMinutes =
+                (attendanceToday['workedMinutes'] as num?)?.toInt() ?? 0;
+            final int hours = workedMinutes ~/ 60;
+            final int mins = workedMinutes % 60;
+            final String workedSummary =
+                'Worked ${hours}h ${mins}m · Office clock';
 
-// Extract HH:mm from ISO string like "2026-12-25T10:40:17.573"
-String formatClockTime(dynamic raw) {
-  if (raw == null) return '--:--';
-  final dt = DateTime.tryParse(raw.toString());
-  if (dt == null) return '--:--';
-  final hh = dt.hour.toString().padLeft(2, '0');
-  final mm = dt.minute.toString().padLeft(2, '0');
-  return '$hh:$mm';
-}
+            // Extract HH:mm from ISO string like "2026-12-25T10:40:17.573"
+            String formatClockTime(dynamic raw) {
+              if (raw == null) return '--:--';
+              final dt = DateTime.tryParse(raw.toString());
+              if (dt == null) return '--:--';
+              final hh = dt.hour.toString().padLeft(2, '0');
+              final mm = dt.minute.toString().padLeft(2, '0');
+              return '$hh:$mm';
+            }
 
-final String statusLabel = (attendanceToday['status'] ?? (isCheckedIn ? 'Present' : 'Checked out')).toString();
-final String checkTimeLabel = formatClockTime(
-  isCheckedIn ? attendanceToday['clockIn'] : attendanceToday['clockOut'],
-);
-        
+            final String statusLabel =
+                (attendanceToday['status'] ??
+                        (isCheckedIn ? 'Present' : 'Checked out'))
+                    .toString();
+            final String checkTimeLabel = formatClockTime(
+              isCheckedIn
+                  ? attendanceToday['clockIn']
+                  : attendanceToday['clockOut'],
+            );
+
             return AttendanceHomeDashboardView(
               userName: (summary['fullName'] ?? 'Not Found').toString(),
               dateLabel: 'TODAY · FRI 25 DEC',
               isCheckedIn: isCheckedIn,
               statusLabel: statusLabel,
+              isCheckActionDisabled: canNotDoCheckInOrOut,
               checkTimeLabel: checkTime,
               workedSummary: workedSummary,
               openTasksCount: (summary['openTasks'] as num?)?.toInt() ?? 0,
-              leaveCount: (summary['leaveCount'] as num?)?.toInt() ?? 0,
-              toApproveCount: (summary['toApprove'] as num?)?.toInt() ?? 0,
+              leaveCount:
+                  (summary['myPendingLeaveRequests'] as num?)?.toInt() ?? 0,
+              toApproveCount: (summary['assignedAssets'] as num?)?.toInt() ?? 0,
               chatCount: (summary['unreadChats'] as num?)?.toInt() ?? 0,
-              onCheckToggle: () {
-                // Wire check-in / check-out API here
+              onCheckToggle: () async {
+                final coords = await getCurrentLatLng();
+                if (coords == null) {
+                  Get.snackbar(
+                    'Location required',
+                    'Enable GPS and permission to continue.',
+                  );
+                  return;
+                }
+
+                final deviceId = await getOrCreateDeviceId();
+                final payload = {
+                  'latitude': coords.latitude,
+                  'longitude': coords.longitude,
+                  'deviceId': deviceId,
+                  'note': '',
+                };
+
+                final endpoint = isCheckedIn
+                    ? '/attendance/check-out' // replace with your exact path
+                    : '/attendance/check-in'; // replace with your exact path
+
+                try {
+                  await Apiconnect.dio.post(endpoint, data: payload);
+                  await attendenceController.userSummary();
+                  Get.snackbar(
+                    'Success',
+                    isCheckedIn
+                        ? 'Checked out successfully.'
+                        : 'Checked in successfully.',
+                  );
+                } on DioException catch (e) {
+                  final msg = e.response?.data is Map
+                      ? (e.response?.data['message'] ?? e.message)
+                      : e.message;
+                  Get.snackbar(
+                    'Failed',
+                    msg?.toString() ?? 'Could not update attendance.',
+                  );
+                }
               },
               onNotificationsTap: () =>
                   Get.snackbar('Notifications', 'No new alerts'),
@@ -99,10 +155,8 @@ final String checkTimeLabel = formatClockTime(
   }
 }
 
-
-
-// WIDGETS 
-class AttendanceHomeDashboardView extends StatelessWidget {
+// WIDGETS
+class AttendanceHomeDashboardView extends StatefulWidget {
   const AttendanceHomeDashboardView({
     super.key,
     required this.userName,
@@ -111,6 +165,7 @@ class AttendanceHomeDashboardView extends StatelessWidget {
     required this.statusLabel,
     required this.checkTimeLabel,
     required this.workedSummary,
+    this.isCheckActionDisabled = false,
     required this.openTasksCount,
     required this.leaveCount,
     required this.toApproveCount,
@@ -128,23 +183,46 @@ class AttendanceHomeDashboardView extends StatelessWidget {
   final bool isCheckedIn;
   final String statusLabel;
   final String checkTimeLabel;
+  final bool isCheckActionDisabled;
   final String workedSummary;
   final int openTasksCount;
   final int leaveCount;
   final int toApproveCount;
   final int chatCount;
-  final VoidCallback onCheckToggle;
+  final Future<void> Function() onCheckToggle;
   final VoidCallback? onNotificationsTap;
   final VoidCallback? onOpenTasksTap;
   final VoidCallback? onLeaveTap;
   final VoidCallback? onToApproveTap;
   final VoidCallback? onChatTap;
 
+  @override
+  State<AttendanceHomeDashboardView> createState() =>
+      _AttendanceHomeDashboardViewState();
+}
+
+class _AttendanceHomeDashboardViewState
+    extends State<AttendanceHomeDashboardView> {
+  bool _isCheckingToggle = false;
+
   String get _greeting {
     final hour = DateTime.now().hour;
     if (hour < 12) return 'Good morning';
     if (hour < 17) return 'Good afternoon';
     return 'Good evening';
+  }
+
+  Future<void> _handleCheckToggle() async {
+    if (_isCheckingToggle || widget.isCheckActionDisabled) return;
+    if (_isCheckingToggle) return;
+    setState(() => _isCheckingToggle = true);
+    try {
+      await widget.onCheckToggle();
+    } finally {
+      if (mounted) {
+        setState(() => _isCheckingToggle = false);
+      }
+    }
   }
 
   @override
@@ -180,7 +258,7 @@ class AttendanceHomeDashboardView extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          userName,
+                          widget.userName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -202,7 +280,7 @@ class AttendanceHomeDashboardView extends StatelessWidget {
                       side: const BorderSide(color: Color(0xFFE5EAF2)),
                     ),
                     child: InkWell(
-                      onTap: onNotificationsTap,
+                      onTap: widget.onNotificationsTap,
                       borderRadius: BorderRadius.circular(18),
                       child: const SizedBox(
                         width: 54,
@@ -242,7 +320,7 @@ class AttendanceHomeDashboardView extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            dateLabel.toUpperCase(),
+                            widget.dateLabel.toUpperCase(),
                             style: const TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -261,7 +339,7 @@ class AttendanceHomeDashboardView extends StatelessWidget {
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
-                            statusLabel,
+                            widget.statusLabel,
                             style: const TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -273,9 +351,9 @@ class AttendanceHomeDashboardView extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      isCheckedIn
-                          ? 'Checked in · $checkTimeLabel'
-                          : 'Checked out · $checkTimeLabel',
+                      widget.isCheckedIn
+                          ? 'Checked in · ${widget.checkTimeLabel}'
+                          : 'Checked out · ${widget.checkTimeLabel}',
                       style: const TextStyle(
                         fontSize: 25,
                         fontWeight: FontWeight.w800,
@@ -285,7 +363,7 @@ class AttendanceHomeDashboardView extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      workedSummary,
+                      widget.workedSummary,
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -297,24 +375,44 @@ class AttendanceHomeDashboardView extends StatelessWidget {
                       width: double.infinity,
                       height: 54,
                       child: ElevatedButton(
-                        onPressed: onCheckToggle,
+                        onPressed:
+                            (_isCheckingToggle || widget.isCheckActionDisabled)
+                            ? null
+                            : _handleCheckToggle,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: isCheckedIn
+                          backgroundColor: widget.isCheckActionDisabled
+                              ? const Color(0xFFCBD5E1)
+                              : widget.isCheckedIn
                               ? const Color(0xFFE11D48)
                               : AppColors.primary,
                           foregroundColor: Colors.white,
+                          disabledBackgroundColor: const Color(0xFFE2E8F0),
+                          disabledForegroundColor: const Color(0xFF64748B),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(18),
                           ),
                         ),
-                        child: Text(
-                          isCheckedIn ? 'Check out' : 'Check in',
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                        child: _isCheckingToggle
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.4,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text(
+                                widget.isCheckActionDisabled
+                                    ? 'Disabled'
+                                    : widget.isCheckedIn
+                                    ? 'Check out'
+                                    : 'Check in',
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                       ),
                     ),
                   ],
@@ -331,39 +429,40 @@ class AttendanceHomeDashboardView extends StatelessWidget {
                 mainAxisSpacing: 14,
                 crossAxisSpacing: 14,
                 childAspectRatio: 1.05,
+                mainAxisExtent: 170,
                 children: [
                   _MetricCard(
                     label: 'OPEN TASKS',
-                    value: '$openTasksCount',
+                    value: '${widget.openTasksCount}',
                     icon: Icons.format_list_bulleted_rounded,
                     iconColor: const Color(0xFF2563EB),
                     iconBg: const Color(0xFFEEF3FF),
-                    onTap: onOpenTasksTap,
+                    onTap: widget.onOpenTasksTap,
                   ),
                   _MetricCard(
-                    label: 'LEAVE',
-                    value: '$leaveCount',
+                    label: 'PENDING LEAVE REQUESTS',
+                    value: '${widget.leaveCount}',
                     icon: Icons.calendar_today_rounded,
                     iconColor: const Color(0xFFB45309),
                     iconBg: const Color(0xFFFEF3E7),
-                    onTap: onLeaveTap,
+                    onTap: widget.onLeaveTap,
                   ),
                   _MetricCard(
-                    label: 'TO APPROVE',
-                    value: '$toApproveCount',
+                    label: 'ASSIGNED ASSETS',
+                    value: '${widget.toApproveCount}',
                     icon: Icons.check_rounded,
                     iconColor: const Color(0xFF16A34A),
                     iconBg: const Color(0xFFE9F8EF),
-                    onTap: onToApproveTap,
+                    onTap: widget.onToApproveTap,
                   ),
-                  _MetricCard(
-                    label: 'CHAT',
-                    value: '$chatCount',
-                    icon: Icons.chat_bubble_outline_rounded,
-                    iconColor: const Color(0xFF7C3AED),
-                    iconBg: const Color(0xFFF3EEFF),
-                    onTap: onChatTap,
-                  ),
+                  // _MetricCard(
+                  //   label: 'CHAT',
+                  //   value: '${widget.chatCount}',
+                  //   icon: Icons.chat_bubble_outline_rounded,
+                  //   iconColor: const Color(0xFF7C3AED),
+                  //   iconBg: const Color(0xFFF3EEFF),
+                  //   onTap: widget.onChatTap,
+                  // ),
                 ],
               ),
             ],

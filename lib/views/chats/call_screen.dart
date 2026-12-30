@@ -1,4 +1,5 @@
 import 'package:aayuemployeetracking/controllers/chats/chat_call_controller.dart';
+import 'package:aayuemployeetracking/models/chats/chat_models.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -8,75 +9,95 @@ class CallScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<ChatCallController>();
-    return PopScope(
-      canPop: false,
-      child: Scaffold(
-        backgroundColor: const Color(0xFF0B1020),
-        body: SafeArea(
-          child: Obx(() {
-            final incoming = controller.incomingCall.value;
-            final active = controller.activeCall.value;
-            final call = active ?? incoming;
-            if (call == null) {
-              return const SizedBox.shrink();
-            }
-            final isIncomingRinging = incoming != null && active == null;
-            final isConnected = active?.isActive == true;
-            final name = controller.otherPartyName;
-            final status = isIncomingRinging
-                ? 'Incoming call…'
-                : isConnected
-                    ? 'Connected'
-                    : (controller.statusText.value.isEmpty
-                        ? 'Ringing…'
-                        : controller.statusText.value);
-
-            return Stack(
-              children: [
-                // Centered caller info, stays centered in every state.
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _PulsingAvatar(
-                        initials: _initials(name),
-                        pulse: isIncomingRinging,
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        name,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        status,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Bottom controls, WhatsApp style.
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 48,
-                  child: isIncomingRinging
-                      ? _IncomingControls(controller: controller)
-                      : _ActiveControls(controller: controller),
-                ),
-              ],
-            );
-          }),
+    return Obx(() {
+      final incoming = controller.incomingCall.value;
+      final active = controller.activeCall.value;
+      final call = active ?? incoming;
+      // The screen is being closed (or has no call): show a plain ending
+      // state instead of an empty black scaffold.
+      return PopScope(
+        canPop: call == null,
+        child: Scaffold(
+          backgroundColor: const Color(0xFF0B1020),
+          body: SafeArea(
+            child: call == null
+                ? const Center(
+                    child: Text(
+                      'Call ended',
+                      style: TextStyle(color: Colors.white70, fontSize: 16),
+                    ),
+                  )
+                : _CallBody(controller: controller, call: call),
+          ),
         ),
-      ),
+      );
+    });
+  }
+}
+
+class _CallBody extends StatelessWidget {
+  const _CallBody({required this.controller, required this.call});
+
+  final ChatCallController controller;
+  final ChatCall call;
+
+  @override
+  Widget build(BuildContext context) {
+    final incoming = controller.incomingCall.value;
+    final active = controller.activeCall.value;
+    final isIncomingRinging = incoming != null && active == null;
+    final isConnected = active?.isActive == true;
+    final name = controller.otherPartyName;
+    final status = isIncomingRinging
+        ? 'Incoming call…'
+        : isConnected
+            ? 'Connected'
+            : (controller.statusText.value.isEmpty
+                ? 'Ringing…'
+                : controller.statusText.value);
+
+    return Stack(
+      children: [
+        // Centered caller info, stays centered in every state.
+        Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _PulsingAvatar(
+                initials: _initials(name),
+                pulse: isIncomingRinging,
+              ),
+              const SizedBox(height: 24),
+              Text(
+                name,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                status,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+        ),
+        // Bottom controls, WhatsApp style.
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 48,
+          child: isIncomingRinging
+              ? _IncomingControls(controller: controller)
+              : _ActiveControls(controller: controller),
+        ),
+      ],
     );
   }
 

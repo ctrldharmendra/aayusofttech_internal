@@ -10,6 +10,7 @@ class AttendenceController extends GetxController {
 
   final Rxn<GlobalModelDart> summaryOfUser = Rxn<GlobalModelDart>();
 
+  // USER SUMMARY
   Future<void> userSummary() async {
     try {
       isLoading.value = true;
@@ -27,5 +28,3 @@ class AttendenceController extends GetxController {
     }
   }
 }
-
-

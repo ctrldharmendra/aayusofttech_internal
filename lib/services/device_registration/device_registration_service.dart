@@ -48,10 +48,10 @@ class DeviceRegistrationService {
         },
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
-      print("${token} token");
-      print("${platform} platform");
-      print("${deviceModel} deviceModel");
-      debugPrint('Device registered: $platform | $deviceModel | $appVersion');
+      // print("${token} token");
+      // print("${platform} platform");
+      // print("${deviceModel} deviceModel");
+      // debugPrint('Device registered: $platform | $deviceModel | $appVersion');
     } catch (e) {
       debugPrint('Device registration failed: $e');
     }

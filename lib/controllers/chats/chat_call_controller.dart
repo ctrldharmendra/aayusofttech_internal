@@ -171,12 +171,14 @@ class ChatCallController extends GetxController {
   Future<void> acceptIncoming() async {
     final call = incomingCall.value;
     if (call == null) return;
+    // Clear the alert at once so it leaves the notification center even if
+    // the rest of the setup is slow.
+    unawaited(ChatNotificationService.cancelCallNotification(call.id));
     if (!await _ensureMic()) return;
     try {
       _ringTimeoutTimer?.cancel();
       _ringTimeoutTimer = null;
       await _resetAudioForNewCall();
-      await ChatNotificationService.cancelCallNotification(call.id);
       await ChatServices.updateCallStatus(call.id, 'Active');
       activeCall.value = call.copyWith(status: 'Active');
       incomingCall.value = null;
@@ -193,6 +195,9 @@ class ChatCallController extends GetxController {
   Future<void> rejectIncoming() async {
     final call = incomingCall.value;
     if (call == null) return;
+    // Clear the alert at once so it leaves the notification center even if
+    // the server call below fails.
+    unawaited(ChatNotificationService.cancelCallNotification(call.id));
     try {
       await ChatServices.updateCallStatus(call.id, 'Rejected');
       await ChatServices.postSignal(call.id, signalType: 'hangup', payload: '{}');
@@ -301,13 +306,14 @@ class ChatCallController extends GetxController {
   }
 
   void _finishFromRemote(String status) {
-    if (incomingCall.value != null && activeCall.value == null) {
-      final text = status.toLowerCase() == 'missed'
-          ? 'Missed call'
-          : 'Call ended';
-      _showError(text);
-    }
+    final wasIncoming = incomingCall.value != null && activeCall.value == null;
+    final text = status.toLowerCase() == 'missed'
+        ? 'Missed call'
+        : 'Call ended';
+    // Cleanup starts by closing the call screen. Show the message after it so
+    // the message is not closed together with the screen.
     unawaited(_cleanup());
+    if (wasIncoming) _showError(text);
   }
 
   // ----------------------------------------------------------------- WEBRTC
@@ -530,12 +536,17 @@ class ChatCallController extends GetxController {
     _ringTimeoutTimer = null;
     _signalPollTimer?.cancel();
     _signalPollTimer = null;
-    await _resetAudioForNewCall();
     final callId =
         activeCall.value?.id ?? incomingCall.value?.id ?? '';
+    // Close the call screen while the call data is still set, so the screen
+    // never renders an empty (black) scaffold while it is being removed.
+    _closeScreen();
     if (callId.isNotEmpty) {
       unawaited(ChatNotificationService.cancelCallNotification(callId));
+    } else {
+      unawaited(ChatNotificationService.cancelAllNotifications());
     }
+    await _resetAudioForNewCall();
     incomingCall.value = null;
     activeCall.value = null;
     isMuted.value = false;
@@ -566,12 +577,17 @@ class ChatCallController extends GetxController {
       await _peer?.dispose();
     } catch (_) {}
     _peer = null;
-    if (_screenOpen) {
-      _screenOpen = false;
-      try {
-        Get.back<void>();
-      } catch (_) {}
-    }
+  }
+
+  /// Pops the call screen when it is open. Open snackbars/overlays are closed
+  /// first, because `Get.back` returns early while a snackbar is visible and
+  /// the call screen would stay up as an empty black page.
+  void _closeScreen() {
+    if (!_screenOpen) return;
+    _screenOpen = false;
+    try {
+      Get.back<void>(closeOverlays: true, canPop: false);
+    } catch (_) {}
   }
 
   /// Used on logout.

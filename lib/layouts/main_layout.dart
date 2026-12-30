@@ -1,6 +1,6 @@
-
 import 'package:aayuemployeetracking/controllers/chats/chat_controllers.dart';
 import 'package:aayuemployeetracking/views/chats/chat_lists_view.dart';
+import 'package:aayuemployeetracking/views/tasks/assigned_tasks_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:aayuemployeetracking/widgets/CustomBottomNav/CustomBottomNav.dart';
@@ -17,26 +17,29 @@ class MainLayout extends StatefulWidget {
 class _MainLayoutState extends State<MainLayout> {
   int currentIndex = 0;
 
-  final GlobalKey<ScaffoldState> scaffoldKey =
-      GlobalKey<ScaffoldState>();
+  final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
 
   final List<Widget> pages = const [
     Home(),
     Center(child: Text('Attendance Screen')),
-    Center(child: Text('Tasks Screen')),
-    ChatListView(), 
-    Center(child: Text('Leave Screen')), 
+    AssignedTasksView(),
+    ChatListView(),
+    Center(child: Text('Leave Screen')),
     Center(child: Text('More Screen')),
   ];
 
+  // A tab is built only after the user opens it for the first time.
+  // This stops the tasks API call from running at login.
+  final List<bool> visited = [true, false, false, false, false, false];
+
   final List<String> titles = [
-  'Dashboard',
-  'Attendance',
-  'Tasks',
-  'Chat',
-  'Leave',
-  'More',
-];
+    'Dashboard',
+    'Attendance',
+    'Tasks',
+    'Chat',
+    'Leave',
+    'More',
+  ];
 
   @override
   void initState() {
@@ -61,21 +64,24 @@ class _MainLayoutState extends State<MainLayout> {
     return Scaffold(
       key: scaffoldKey,
 
- appBar: AppBar(
-  title: Text(titles[currentIndex]),
-  leading: IconButton(
-    icon: const Icon(Icons.menu),
-    onPressed: () {
-      scaffoldKey.currentState?.openDrawer();
-    },
-  ),
-),
+      appBar: AppBar(
+        title: Text(titles[currentIndex]),
+        leading: IconButton(
+          icon: const Icon(Icons.menu),
+          onPressed: () {
+            scaffoldKey.currentState?.openDrawer();
+          },
+        ),
+      ),
 
       drawer: AppDrawer(),
 
       body: IndexedStack(
         index: currentIndex,
-        children: pages,
+        children: List.generate(
+          pages.length,
+          (index) => visited[index] ? pages[index] : const SizedBox.shrink(),
+        ),
       ),
 
       bottomNavigationBar: Obx(() {
@@ -88,6 +94,7 @@ class _MainLayoutState extends State<MainLayout> {
           onTap: (index) {
             setState(() {
               currentIndex = index;
+              visited[index] = true;
             });
           },
         );
