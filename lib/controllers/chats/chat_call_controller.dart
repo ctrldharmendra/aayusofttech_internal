@@ -52,12 +52,14 @@ class ChatCallController extends GetxController {
 
   // ------------------------------------------------------------- INCOMING
 
-  void handleIncomingCall(ChatCall call) {
+  void handleIncomingCall(ChatCall call, {bool ring = true}) {
     if (activeCall.value != null) return; // already on an active call
     if (incomingCall.value?.id == call.id) return;
     incomingCall.value = call;
     statusText.value = 'Incoming call';
-    unawaited(_ringtone.start(outgoing: false));
+    if (ring) {
+      unawaited(_ringtone.start(outgoing: false));
+    }
     final foreground = Get.isRegistered<ChatControllers>()
         ? Get.find<ChatControllers>().isAppForeground
         : true;

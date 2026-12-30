@@ -5,12 +5,14 @@ import 'dart:ui';
 
 import 'package:aayuemployeetracking/controllers/storage/storageController.dart';
 import 'package:aayuemployeetracking/utils/apiConnect/apiConnect.dart';
+import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:path_provider/path_provider.dart';
 
 /// High priority channel for chat messages.
 ///
@@ -25,6 +27,15 @@ const String kChatCallChannelId = 'chat_calls_high_v2';
 /// does not play a second overlapping ring sound.
 const String kChatCallLocalChannelId = 'chat_calls_local_v2';
 
+/// Action ids for the incoming call notification buttons.
+const String kCallActionAccept = 'accept';
+const String kCallActionDecline = 'decline';
+
+/// Same base URL as [Apiconnect]. Used from the background isolate where the
+/// app's cached Dio instance is not available.
+const String _kCallApiBaseUrl =
+    'https://softtechtask.gyanbato.com/Api/v1';
+
 /// Data carried by a notification tap.
 class ChatNotificationTap {
   final String event;
@@ -33,18 +44,29 @@ class ChatNotificationTap {
   final Map<String, dynamic> call;
   final Map<String, dynamic> raw;
 
+  /// Action button id for call notifications ('accept' or 'decline').
+  /// Empty when the notification itself was tapped.
+  final String actionId;
+
   const ChatNotificationTap({
     required this.event,
     required this.conversationId,
     required this.messageId,
     required this.call,
     required this.raw,
+    this.actionId = '',
   });
 }
 
 /// Top level FCM background handler. Must be a top level function.
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  // Register plugins in this background isolate. Without this the local
+  // notification plugin is unavailable and call alerts are not shown when the
+  // app was cleared from the recent apps list.
+  try {
+    DartPluginRegistrant.ensureInitialized();
+  } catch (_) {}
   try {
     if (Firebase.apps.isEmpty) {
       await Firebase.initializeApp();
@@ -52,15 +74,29 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   } catch (_) {
     // Firebase options are not configured on this build.
   }
+  await ChatNotificationService.logPushDebug(
+    'background message id=${message.messageId} '
+    'hasNotification=${message.notification != null} '
+    'title=${message.notification?.title} '
+    'data=${_truncate(message.data.toString())}',
+  );
   final parsed = ChatNotificationService.parseRemoteMessage(message);
-  final isCall =
-      parsed.event == 'incomingCall' ||
-      parsed.event == 'callUpdated' ||
-      parsed.event == 'callRinging';
+  final isCall = ChatNotificationService.isCallEvent(parsed.event);
   // A visible FCM notification is already shown by Android on the high
-  // priority default channel. Calls still need our full-screen local alert.
+  // priority default channel. Calls still need our local alert with the
+  // Answer and Decline buttons.
   if (message.notification != null && !isCall) return;
   await ChatNotificationService.showFromRemoteMessage(message);
+  await ChatNotificationService.logPushDebug(
+    'background handled event=${parsed.event} isCall=$isCall',
+  );
+}
+
+/// Top level handler for notification action buttons pressed while the app is
+/// in the background or was cleared from recents.
+@pragma('vm:entry-point')
+void notificationActionBackgroundHandler(NotificationResponse response) {
+  ChatNotificationService.handleBackgroundAction(response);
 }
 
 class ChatNotificationService {
@@ -104,10 +140,13 @@ class ChatNotificationService {
       await _plugin.initialize(
         settings,
         onDidReceiveNotificationResponse: _handleLocalResponse,
+        onDidReceiveBackgroundNotificationResponse:
+            notificationActionBackgroundHandler,
       );
       _initialized = true;
     } catch (e) {
       debugPrint('Notification init failed: $e');
+      await logPushDebug('init failed: $e');
     }
     await _createChannels();
     await _checkLaunchDetails();
@@ -167,12 +206,94 @@ class ChatNotificationService {
     try {
       final details = await _plugin.getNotificationAppLaunchDetails();
       if (details?.didNotificationLaunchApp == true) {
-        final payload = details?.notificationResponse?.payload;
+        final response = details?.notificationResponse;
+        final payload = response?.payload;
         if (payload != null && payload.isNotEmpty) {
-          _dispatchTapPayload(payload);
+          _dispatchTapPayload(payload, actionId: response?.actionId ?? '');
         }
       }
     } catch (_) {}
+  }
+
+  /// Writes a line to the push debug log file so a test device can show
+  /// whether a killed-app call push reached the background handler.
+  static Future<void> logPushDebug(String line) async {
+    try {
+      if (!Platform.isAndroid) return;
+      final dir = await getExternalStorageDirectory();
+      if (dir == null) return;
+      final file = File('${dir.path}/fcm_debug.log');
+      final stamp = DateTime.now().toIso8601String();
+      String old = '';
+      if (await file.exists()) {
+        old = await file.readAsString();
+      }
+      final lines = '$old\n$stamp $line'.trim().split('\n');
+      final tail = lines.length > 100
+          ? lines.sublist(lines.length - 100)
+          : lines;
+      await file.writeAsString(tail.join('\n'));
+    } catch (_) {}
+  }
+
+  /// True when the event name refers to a voice call.
+  static bool isCallEvent(String event) {
+    final e = event.toLowerCase();
+    if (e.isEmpty) return false;
+    return e.contains('call');
+  }
+
+  /// Handles Answer/Decline buttons pressed from the background isolate.
+  static Future<void> handleBackgroundAction(
+    NotificationResponse response,
+  ) async {
+    try {
+      DartPluginRegistrant.ensureInitialized();
+    } catch (_) {}
+    final actionId = (response.actionId ?? '').toLowerCase();
+    if (actionId != kCallActionDecline) return;
+    final map = response.payload == null || response.payload!.isEmpty
+        ? <String, dynamic>{}
+        : _asMap(response.payload);
+    final callMap = _asMap(map['call']).isNotEmpty
+        ? _asMap(map['call'])
+        : _asMap(map['payload']);
+    final callId = (callMap['id'] ?? map['callId'] ?? '').toString();
+    if (callId.isEmpty) return;
+    await _rejectCallInBackground(callId);
+  }
+
+  static Future<void> _rejectCallInBackground(String callId) async {
+    try {
+      await GetStorage.init();
+      final token = GetStorage().read('accessToken')?.toString() ?? '';
+      final dio = Dio(
+        BaseOptions(
+          baseUrl: _kCallApiBaseUrl,
+          connectTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 20),
+        ),
+      );
+      final options = Options(
+        headers: {
+          if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+        },
+      );
+      await dio.post(
+        '/chat/calls/$callId/status',
+        data: {'status': 'Rejected'},
+        options: options,
+      );
+      try {
+        await dio.post(
+          '/chat/calls/$callId/signals',
+          data: {'signalType': 'hangup', 'payload': '{}'},
+          options: options,
+        );
+      } catch (_) {}
+    } catch (e) {
+      debugPrint('Background call decline failed: $e');
+    }
   }
 
   /// Initializes Firebase Cloud Messaging. Safe to call when Firebase is not
@@ -329,6 +450,12 @@ class ChatNotificationService {
   // --------------------------------------------------------- REMOTE PUSHES
 
   static Future<void> _handleForegroundMessage(RemoteMessage message) async {
+    await logPushDebug(
+      'foreground message id=${message.messageId} '
+      'hasNotification=${message.notification != null} '
+      'title=${message.notification?.title} '
+      'data=${_truncate(message.data.toString())}',
+    );
     final parsed = parseRemoteMessage(message);
     final check = shouldSuppress;
     if (check != null && check(parsed.event, parsed.conversationId)) {
@@ -351,10 +478,7 @@ class ChatNotificationService {
 
   static Future<void> showFromRemoteMessage(RemoteMessage message) async {
     final parsed = parseRemoteMessage(message);
-    final isCall =
-        parsed.event == 'incomingCall' ||
-        parsed.event == 'callRinging' ||
-        parsed.event == 'callUpdated';
+    final isCall = isCallEvent(parsed.event) || parsed.call.isNotEmpty;
     final isMessage =
         parsed.event == 'messageReceived' ||
         parsed.event == 'inboxUpdated' ||
@@ -362,6 +486,17 @@ class ChatNotificationService {
         parsed.event.isEmpty;
     if (!isCall && !isMessage) return;
 
+    // Only a ringing call creates a call alert; skip active/ended updates.
+    if (isCall) {
+      final e = parsed.event.toLowerCase();
+      final status = (parsed.call['status'] ?? '')
+          .toString()
+          .toLowerCase();
+      final shouldRing = e == 'incomingcall' ||
+          status == 'ringing' ||
+          (status.isEmpty && e != 'callupdated');
+      if (!shouldRing) return;
+    }
     String title;
     String body;
     if (isCall) {
@@ -446,6 +581,20 @@ class ChatNotificationService {
               fullScreenIntent: true,
               ongoing: true,
               autoCancel: false,
+              actions: const <AndroidNotificationAction>[
+                AndroidNotificationAction(
+                  kCallActionDecline,
+                  'Decline',
+                  cancelNotification: true,
+                  showsUserInterface: false,
+                ),
+                AndroidNotificationAction(
+                  kCallActionAccept,
+                  'Answer',
+                  cancelNotification: true,
+                  showsUserInterface: true,
+                ),
+              ],
               audioAttributesUsage: AudioAttributesUsage.notificationRingtone,
               timeoutAfter: 45000,
             )
@@ -486,6 +635,7 @@ class ChatNotificationService {
       }
     } catch (e) {
       debugPrint('Show notification failed: $e');
+      await logPushDebug('show failed: $e');
     }
   }
 
@@ -576,10 +726,10 @@ class ChatNotificationService {
   static void _handleLocalResponse(NotificationResponse response) {
     final payload = response.payload;
     if (payload == null || payload.isEmpty) return;
-    _dispatchTapPayload(payload);
+    _dispatchTapPayload(payload, actionId: response.actionId ?? '');
   }
 
-  static void _dispatchTapPayload(String raw) {
+  static void _dispatchTapPayload(String raw, {String actionId = ''}) {
     final map = _asMap(raw);
     final callMap = _asMap(map['call']);
     final payload = _asMap(map['payload']);
@@ -590,6 +740,7 @@ class ChatNotificationService {
       messageId: (map['messageId'] ?? payload['messageId'] ?? '').toString(),
       call: callMap.isNotEmpty ? callMap : payload,
       raw: map,
+      actionId: actionId,
     );
     _deliverTap(tap);
   }
@@ -617,7 +768,14 @@ class ChatNotificationService {
   static _ParsedRemote parseRemoteMessage(RemoteMessage message) {
     final data = Map<String, dynamic>.from(message.data);
     final payload = _asMap(data['payload']);
-    var event = (data['event'] ?? payload['event'] ?? '').toString();
+    var event = (data['event'] ??
+            payload['event'] ??
+            data['notificationType'] ??
+            data['type'] ??
+            payload['notificationType'] ??
+            payload['type'] ??
+            '')
+        .toString();
     final conversationId =
         (payload['conversationId'] ?? data['conversationId'] ?? '').toString();
     final messageId = (payload['messageId'] ?? data['messageId'] ?? '')
@@ -628,6 +786,7 @@ class ChatNotificationService {
       payload['call'],
       data['call'],
       payload['callDto'],
+      data['callDto'],
     ]) {
       final m = _asMap(candidate);
       if (m.isNotEmpty) {
@@ -639,15 +798,23 @@ class ChatNotificationService {
         (payload['callerUserId'] != null || payload['calleeUserId'] != null)) {
       call = Map<String, dynamic>.from(payload);
     }
+    if (call.isEmpty &&
+        (data['callerUserId'] != null || data['calleeUserId'] != null)) {
+      call = Map<String, dynamic>.from(data);
+    }
     if (event.isEmpty && call.isNotEmpty) {
       event = 'incomingCall';
     }
-    if (event.toLowerCase() == 'incomingcall' ||
-        event.toLowerCase() == 'callringing') {
+    final lowerEvent = event.toLowerCase();
+    if (call.isNotEmpty &&
+        (lowerEvent == 'incomingcall' ||
+            lowerEvent == 'callringing' ||
+            lowerEvent.contains('incoming'))) {
       event = 'incomingCall';
-    }
-    if (event.toLowerCase() == 'callupdated') {
+    } else if (call.isNotEmpty && lowerEvent == 'callupdated') {
       event = 'callUpdated';
+    } else if (call.isNotEmpty && isCallEvent(event) && !lowerEvent.contains('update')) {
+      event = 'incomingCall';
     }
     return _ParsedRemote(
       event: event,
@@ -673,6 +840,11 @@ class ChatNotificationService {
   }
 
   static int _stableId(String key) => key.hashCode & 0x7fffffff;
+}
+
+String _truncate(String value, [int max = 1200]) {
+  if (value.length <= max) return value;
+  return '${value.substring(0, max)}...';
 }
 
 class _ParsedRemote {

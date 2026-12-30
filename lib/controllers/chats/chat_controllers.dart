@@ -408,14 +408,37 @@ class ChatControllers extends GetxController with WidgetsBindingObserver {
   }
 
   Future<void> handleNotificationTap(ChatNotificationTap tap) async {
-    if (tap.call.isNotEmpty) {
+    final action = tap.actionId.toLowerCase();
+    if (tap.call.isNotEmpty || action.isNotEmpty) {
       final call = ChatCall.fromJson(tap.call);
       if (Get.isRegistered<ChatCallController>()) {
         final callController = Get.find<ChatCallController>();
-        if (call.isRinging &&
-            call.calleeUserId.toLowerCase() == currentUserId) {
+        final isMine = call.calleeUserId.isEmpty ||
+            call.calleeUserId.toLowerCase() == currentUserId;
+        if (call.id.isNotEmpty &&
+            call.isRinging &&
+            isMine) {
+          if (action == 'accept') {
+            // Answering starts the call at once; do not start the ringtone.
+            callController.handleIncomingCall(call, ring: false);
+            await callController.acceptIncoming();
+            return;
+          }
           callController.handleIncomingCall(call);
+          if (action == 'decline') {
+            await callController.rejectIncoming();
+            return;
+          }
           unawaited(_verifyIncomingCall(call.id));
+          return;
+        }
+        if (action == 'decline') {
+          // The call may already be loaded in the controller.
+          final pending = callController.incomingCall.value;
+          if (pending != null &&
+              (call.id.isEmpty || pending.id == call.id)) {
+            await callController.rejectIncoming();
+          }
           return;
         }
         unawaited(callController.pollIncoming());
