@@ -56,7 +56,8 @@ class Loginview extends GetView<Authcontroller> {
                 // EMAIL
                 _StyledLoginField(
                   controller: controller.email,
-                  hintText: 'Email',
+                  hintText: 'Your email',
+                  labelText: 'Email',
                   prefixIcon: Icons.mail_outline_rounded,
                   keyboardType: TextInputType.emailAddress,
                 ),
@@ -66,7 +67,8 @@ class Loginview extends GetView<Authcontroller> {
                 Obx(() {
                   return _StyledLoginField(
                     controller: controller.password,
-                    hintText: 'Password',
+                    hintText: 'Your password',
+                    labelText: 'Password',
                     prefixIcon: Icons.lock_outline_rounded,
                     obscureText: controller.obsecure.value,
                     suffixIcon: IconButton(
@@ -190,11 +192,13 @@ class _StyledLoginField extends StatelessWidget {
   final TextInputType keyboardType;
   final bool obscureText;
   final String? trailingTag;
+  final String? labelText;
 
   const _StyledLoginField({
     required this.controller,
     required this.hintText,
     required this.prefixIcon,
+    this.labelText,
     this.suffixIcon,
     this.keyboardType = TextInputType.text,
     this.obscureText = false,
@@ -215,7 +219,7 @@ class _StyledLoginField extends StatelessWidget {
             child: CustomTextField(
               controller: controller,
               hintText: hintText,
-              labelText: '',
+              labelText: labelText ?? '',
               prefixIcon: prefixIcon,
               suffixIcon: suffixIcon,
               keyboardType: keyboardType,

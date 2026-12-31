@@ -3,6 +3,8 @@ import 'package:aayuemployeetracking/utils/apiConnect/apiConnect.dart';
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 
+enum AttendanceRange { week, month }
+
 class AttendenceServices {
   // SUMMARY OF USER | SERVICE
   static Future userSummary() async {
@@ -16,13 +18,17 @@ class AttendenceServices {
     return response;
   }
 
-  // ATTENDENCE OF A MONTH
-  static Future attendenceOfOneMonth() async {
+  // ATTENDENCE OF A RANGE (THIS WEEK / THIS MONTH)
+  static Future attendenceOfRange({
+    required String from,
+    required String to,
+  }) async {
     final storageController = Get.find<Storagecontroller>();
     final accessToken = storageController.getAccessToken();
 
-    var response = await Apiconnect.dio.get(
-      "/attendance/me?from=2026-11-1&to=2026-12-30",
+    final response = await Apiconnect.dio.get(
+      '/attendance/me',
+      queryParameters: {'from': from, 'to': to},
       options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
     );
     return response;

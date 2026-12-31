@@ -29,12 +29,37 @@ class AttendenceController extends GetxController {
     }
   }
 
-  // ATTENDENCE OF ONE MONTH
-  Future<void> attendenceOfOneMonth() async {
+  // ATTENDENCE OF ONE MONTH ADN WEEK
+  final selectedRange = AttendanceRange.week.obs;
+  String _formatDate(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  (String from, String to) _resolveDates(AttendanceRange range) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final daysBack = range == AttendanceRange.week ? 7 : 30;
+    final fromDate = today.subtract(Duration(days: daysBack));
+    return (_formatDate(fromDate), _formatDate(today));
+  }
+
+  Future<void> attendenceOfOneMonth({AttendanceRange? range}) async {
     try {
+      final targetRange = range ?? selectedRange.value;
+      selectedRange.value = targetRange;
+
+      final (from, to) = _resolveDates(targetRange);
+
       isLoading.value = true;
       validationError.value = '';
-      final response = await AttendenceServices.attendenceOfOneMonth();
+
+      final response = await AttendenceServices.attendenceOfRange(
+        from: from,
+        to: to,
+      );
 
       if (response.data['success'] == true) {
         attendenceOfUser.value = GlobalModelDart.fromJson(response.data);

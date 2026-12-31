@@ -120,8 +120,8 @@ class Home extends StatelessWidget {
                 };
 
                 final endpoint = isCheckedIn
-                    ? '/attendance/check-out' // replace with your exact path
-                    : '/attendance/check-in'; // replace with your exact path
+                    ? '/attendance/check-out' // checkout
+                    : '/attendance/check-in'; // checkin
 
                 try {
                   await Apiconnect.dio.post(endpoint, data: payload);
@@ -522,9 +522,7 @@ class _MetricCard extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? iconColor.withValues(alpha: 0.16)
-                      : iconBg,
+                  color: isDark ? iconColor.withValues(alpha: 0.16) : iconBg,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(

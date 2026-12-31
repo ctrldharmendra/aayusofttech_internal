@@ -2,6 +2,7 @@ import 'package:aayuemployeetracking/controllers/attendence/attendence_controlle
 import 'package:aayuemployeetracking/controllers/auth/authController.dart';
 import 'package:aayuemployeetracking/controllers/chats/chat_call_controller.dart';
 import 'package:aayuemployeetracking/controllers/chats/chat_controllers.dart';
+import 'package:aayuemployeetracking/controllers/projects/projects_controller.dart';
 import 'package:aayuemployeetracking/controllers/storage/storageController.dart';
 import 'package:aayuemployeetracking/controllers/tasks/tasks_controller.dart';
 import 'package:get/instance_manager.dart';
@@ -14,6 +15,10 @@ class Controllerbiindings extends Bindings {
 
     Get.lazyPut<TasksController>(
       () => TasksController(),
+      fenix: true,
+    ); //;   ---> lazy put
+    Get.lazyPut<ProjectsController>(
+      () => ProjectsController(),
       fenix: true,
     ); //;   ---> lazy put
     Get.put<ChatControllers>(ChatControllers(), permanent: true);

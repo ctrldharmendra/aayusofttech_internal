@@ -8,8 +8,6 @@ class Appsize {
   static double lVGap = 20.0;
 }
 
-
-
 // {
 //   "email": "dharmendra@aayusofttech.com",
 //   "password": "dharmendra@123",

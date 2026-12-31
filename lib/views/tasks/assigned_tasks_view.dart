@@ -2,6 +2,7 @@ import 'package:aayuemployeetracking/controllers/tasks/tasks_controller.dart';
 import 'package:aayuemployeetracking/utils/appColors.dart';
 import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:aayuemployeetracking/utils/appSize.dart';
+import 'package:aayuemployeetracking/views/tasks/create_task_view.dart';
 import 'package:aayuemployeetracking/widgets/skeletons/assigned_task_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -153,212 +154,248 @@ class _AssignedTasksViewState extends State<AssignedTasksView> {
       builder: (controller) {
         return Scaffold(
           backgroundColor: c.background,
-          body: Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  Appsize.globalMainPadding,
-                  16,
-                  Appsize.globalMainPadding,
-                  10,
-                ),
-                child: TextField(
-                  controller: searchController,
-                  onChanged: (value) {
-                    setState(() {
-                      searchQuery = value;
-                    });
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Search tasks or projects...',
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () {
-                              searchController.clear();
-                              setState(() {
-                                searchQuery = '';
-                              });
-                            },
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: c.surface,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: c.border),
+          body: Container(
+            child: Stack(
+              children: [
+                Column(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        Appsize.globalMainPadding,
+                        16,
+                        Appsize.globalMainPadding,
+                        10,
+                      ),
+                      child: TextField(
+                        controller: searchController,
+                        onChanged: (value) {
+                          setState(() {
+                            searchQuery = value;
+                          });
+                        },
+                        decoration: InputDecoration(
+                          hintText: 'Search tasks or projects...',
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: searchQuery.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.close),
+                                  onPressed: () {
+                                    searchController.clear();
+                                    setState(() {
+                                      searchQuery = '';
+                                    });
+                                  },
+                                )
+                              : null,
+                          filled: true,
+                          fillColor: c.surface,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 14,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(color: c.border),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(color: c.border),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(color: c.primary),
+                          ),
+                        ),
+                      ),
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: c.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: c.primary),
-                    ),
-                  ),
-                ),
-              ),
 
-              _statusChips(context),
+                    _statusChips(context),
 
-              const SizedBox(height: 10),
+                    const SizedBox(height: 10),
 
-              Expanded(
-                child: Obx(() {
-                  if (controller.isLoading.value) {
-                    return const AssignedTasksSkeleton();
-                  }
+                    Expanded(
+                      child: Obx(() {
+                        if (controller.isLoading.value) {
+                          return const AssignedTasksSkeleton();
+                        }
 
-                  final List tasks = controller.assignedTasks.data is List
-                      ? controller.assignedTasks.data
-                      : [];
+                        final List tasks = controller.assignedTasks.data is List
+                            ? controller.assignedTasks.data
+                            : [];
 
-                  if (tasks.isEmpty) {
-                    return const Center(child: Text('No assigned tasks found'));
-                  }
+                        if (tasks.isEmpty) {
+                          return const Center(
+                            child: Text('No assigned tasks found'),
+                          );
+                        }
 
-                  final filteredTasks = _applyFilter(tasks);
+                        final filteredTasks = _applyFilter(tasks);
 
-                  return RefreshIndicator(
-                    onRefresh: controller.getAssignedTasks,
-                    child: filteredTasks.isEmpty
-                        ? ListView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            children: const [
-                              SizedBox(height: 100),
-                              Center(child: Text('No matching tasks found')),
-                            ],
-                          )
-                        : ListView.builder(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: EdgeInsets.all(Appsize.globalMainPadding),
-                            itemCount: filteredTasks.length,
-                            itemBuilder: (context, index) {
-                              final task = filteredTasks[index] is Map
-                                  ? filteredTasks[index] as Map
-                                  : <String, dynamic>{};
-                              final status =
-                                  (task['status'] ?? 'Pending').toString();
-
-                              return Card(
-                                color: c.surface,
-                                elevation: 0,
-                                margin: const EdgeInsets.only(bottom: 12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  side: BorderSide(
-                                    color: c.border,
+                        return RefreshIndicator(
+                          onRefresh: controller.getAssignedTasks,
+                          child: filteredTasks.isEmpty
+                              ? ListView(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  children: const [
+                                    SizedBox(height: 100),
+                                    Center(
+                                      child: Text('No matching tasks found'),
+                                    ),
+                                  ],
+                                )
+                              : ListView.builder(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  padding: EdgeInsets.all(
+                                    Appsize.globalMainPadding,
                                   ),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(15),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        task['name'] ?? 'Untitled Task',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                          color: c.text,
-                                        ),
+                                  itemCount: filteredTasks.length,
+                                  itemBuilder: (context, index) {
+                                    final task = filteredTasks[index] is Map
+                                        ? filteredTasks[index] as Map
+                                        : <String, dynamic>{};
+                                    final status = (task['status'] ?? 'Pending')
+                                        .toString();
+
+                                    return Card(
+                                      color: c.surface,
+                                      elevation: 0,
+                                      margin: const EdgeInsets.only(bottom: 12),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        side: BorderSide(color: c.border),
                                       ),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        task['projectName'] ?? 'No Project',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: c.textSecondary,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        task['description'] ?? '',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: c.text,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 14),
-                                      Row(
-                                        children: [
-                                          const Icon(
-                                            Icons.access_time,
-                                            size: 16,
-                                            color: AppColors.primary,
-                                          ),
-                                          const SizedBox(width: 5),
-                                          Text(
-                                            '${task['hoursLogged'] ?? 0} Hours',
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                            ),
-                                          ),
-                                          const Spacer(),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                              vertical: 5,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: _statusBg(status, c),
-                                              borderRadius:
-                                                  BorderRadius.circular(20),
-                                            ),
-                                            child: Text(
-                                              status,
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(15),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              task['name'] ?? 'Untitled Task',
                                               style: TextStyle(
-                                                fontSize: 11,
+                                                fontSize: 16,
                                                 fontWeight: FontWeight.w600,
-                                                color: _statusColor(status),
+                                                color: c.text,
                                               ),
                                             ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 14),
-                                      SizedBox(
-                                        width: double.infinity,
-                                        child: ElevatedButton.icon(
-                                          onPressed: () {
-                                            // Get.to(
-                                            //   () => CreateLog(),
-                                            //   arguments: task['id'],
-                                            // );
-                                          },
-                                          icon: const Icon(
-                                            Icons.add_task,
-                                            size: 18,
-                                          ),
-                                          label: const Text('Log Work'),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: c.primaryStrong,
-                                            foregroundColor: Colors.white,
-                                            elevation: 0,
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 11,
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              task['projectName'] ??
+                                                  'No Project',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                color: c.textSecondary,
+                                              ),
                                             ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
+                                            const SizedBox(height: 12),
+                                            Text(
+                                              task['description'] ?? '',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                color: c.text,
+                                              ),
                                             ),
-                                          ),
+                                            const SizedBox(height: 14),
+                                            Row(
+                                              children: [
+                                                const Icon(
+                                                  Icons.access_time,
+                                                  size: 16,
+                                                  color: AppColors.primary,
+                                                ),
+                                                const SizedBox(width: 5),
+                                                Text(
+                                                  '${task['hoursLogged'] ?? 0} Hours',
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                                const Spacer(),
+                                                Container(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 5,
+                                                      ),
+                                                  decoration: BoxDecoration(
+                                                    color: _statusBg(status, c),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          20,
+                                                        ),
+                                                  ),
+                                                  child: Text(
+                                                    status,
+                                                    style: TextStyle(
+                                                      fontSize: 11,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: _statusColor(
+                                                        status,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 14),
+                                            SizedBox(
+                                              width: double.infinity,
+                                              child: ElevatedButton.icon(
+                                                onPressed: () {
+                                                  // Get.to(
+                                                  //   () => CreateLog(),
+                                                  //   arguments: task['id'],
+                                                  // );
+                                                },
+                                                icon: const Icon(
+                                                  Icons.add_task,
+                                                  size: 18,
+                                                ),
+                                                label: const Text('Log Work'),
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor:
+                                                      c.primaryStrong,
+                                                  foregroundColor: Colors.white,
+                                                  elevation: 0,
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        vertical: 11,
+                                                      ),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          8,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                    ],
-                                  ),
+                                    );
+                                  },
                                 ),
-                              );
-                            },
-                          ),
-                  );
-                }),
-              ),
-            ],
+                        );
+                      }),
+                    ),
+                  ],
+                ),
+                Positioned(
+                  right: 16,
+                  bottom: 16,
+                  child: FloatingActionButton(
+                    onPressed: () {
+                      Get.to(() => CreateTaskView());
+                    },
+                    backgroundColor: c.primaryStrong,
+                    child: const Icon(Icons.add, color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

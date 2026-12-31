@@ -251,16 +251,24 @@ class ChatNotificationService {
       DartPluginRegistrant.ensureInitialized();
     } catch (_) {}
     final actionId = (response.actionId ?? '').toLowerCase();
-    if (actionId != kCallActionDecline) return;
     final map = response.payload == null || response.payload!.isEmpty
         ? <String, dynamic>{}
         : _asMap(response.payload);
     final callMap = _asMap(map['call']).isNotEmpty
         ? _asMap(map['call'])
-        : _asMap(map['payload']);
-    final callId = (callMap['id'] ?? map['callId'] ?? '').toString();
-    if (callId.isEmpty) return;
-    await _rejectCallInBackground(callId);
+        : (_asMap(map['payload']).isNotEmpty
+            ? _asMap(map['payload'])
+            : map);
+    final callId = _callId(callMap);
+    await logPushDebug(
+      'background action=$actionId callId=$callId payload=${_truncate(map.toString())}',
+    );
+    // Drop the alert at once so the ring stops and the UI leaves the shade.
+    await cancelCallNotification(callId.isEmpty ? null : callId);
+    if (actionId == kCallActionDecline && callId.isNotEmpty) {
+      await _rejectCallInBackground(callId);
+    }
+    // Answer is handled when the app opens and consumes the pending tap.
   }
 
   static Future<void> _rejectCallInBackground(String callId) async {
@@ -495,7 +503,14 @@ class ChatNotificationService {
       final shouldRing = e == 'incomingcall' ||
           status == 'ringing' ||
           (status.isEmpty && e != 'callupdated');
-      if (!shouldRing) return;
+      if (!shouldRing) {
+        // The call is no longer ringing (answered, declined, ended or
+        // missed). Drop the alert so the phone stops showing the calling
+        // screen and stops the ring sound, even when the app was cleared
+        // from recents and only this push reaches the device.
+        await cancelCallNotification(_callId(parsed.call));
+        return;
+      }
     }
     String title;
     String body;
@@ -581,16 +596,20 @@ class ChatNotificationService {
               fullScreenIntent: true,
               ongoing: true,
               autoCancel: false,
+              color: const Color(0xFF2563EB),
+              largeIcon: const DrawableResourceAndroidBitmap('ic_launcher'),
               actions: const <AndroidNotificationAction>[
                 AndroidNotificationAction(
                   kCallActionDecline,
                   'Decline',
+                  titleColor: Color(0xFFEF4444),
                   cancelNotification: true,
                   showsUserInterface: false,
                 ),
                 AndroidNotificationAction(
                   kCallActionAccept,
                   'Answer',
+                  titleColor: Color(0xFF2563EB),
                   cancelNotification: true,
                   showsUserInterface: true,
                 ),
@@ -837,6 +856,16 @@ class ChatNotificationService {
       } catch (_) {}
     }
     return {};
+  }
+
+  static String _callId(Map<String, dynamic> call) {
+    for (final key in const ['id', 'callId', 'callID', 'CallId']) {
+      final value = call[key];
+      if (value != null && value.toString().trim().isNotEmpty) {
+        return value.toString().trim();
+      }
+    }
+    return '';
   }
 
   static int _stableId(String key) => key.hashCode & 0x7fffffff;

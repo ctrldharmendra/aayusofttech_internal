@@ -25,8 +25,8 @@ class Authcontroller extends GetxController {
   );
 
   //  Login VARIABLE
-  var email = TextEditingController(text: 'dharmendrathakur.dev@gmail.com');
-  var password = TextEditingController(text: 'dharmendra');
+  var email = TextEditingController(text: '');
+  var password = TextEditingController(text: '');
   var tenantCode = TextEditingController(text: 'PLATFORM');
   var obsecure = true.obs;
   //  Login VARIABLE ENDs
@@ -129,9 +129,9 @@ class Authcontroller extends GetxController {
   }
 
   // CHANGE PASSWORD
-  var currentPassword = TextEditingController(text: "Dharmendra");
-  var newPassword = TextEditingController(text: "Dharmendra");
-  var confirmPassword = TextEditingController(text: "Dharmendra");
+  var currentPassword = TextEditingController(text: "");
+  var newPassword = TextEditingController(text: "");
+  var confirmPassword = TextEditingController(text: "");
   Future changePassword() async {
     final currentPasswordText = currentPassword.text.trim();
     final newPasswordText = newPassword.text.trim();
@@ -217,7 +217,7 @@ class Authcontroller extends GetxController {
   // FORGOT PASSWORD END
 
   // UPDATE PROFILE
-  var userName = TextEditingController(text: 'dharmendra');
+  var userName = TextEditingController(text: '');
   var fullName = TextEditingController(text: 'PLATFORM');
   Future updateProfile() async {
     try {
