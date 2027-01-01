@@ -570,6 +570,7 @@ class ChatNotificationService {
     if (!_initialized) {
       await init();
     }
+    final heading = isCall ? title : brandedTitle(title);
     try {
       final androidDetails = isCall
           ? AndroidNotificationDetails(
@@ -630,7 +631,7 @@ class ChatNotificationService {
               category: AndroidNotificationCategory.message,
               styleInformation: BigTextStyleInformation(body),
               color: const Color(0xFF2563EB),
-              ticker: title,
+              ticker: heading,
             );
       final darwinDetails = DarwinNotificationDetails(
         presentAlert: true,
@@ -648,7 +649,7 @@ class ChatNotificationService {
         iOS: darwinDetails,
         macOS: darwinDetails,
       );
-      await _plugin.show(id, title, body, details, payload: payload);
+      await _plugin.show(id, heading, body, details, payload: payload);
       if (isCall) {
         _lastCallNotificationId = id;
       }
@@ -656,6 +657,16 @@ class ChatNotificationService {
       debugPrint('Show notification failed: $e');
       await logPushDebug('show failed: $e');
     }
+  }
+
+  static const String appDisplayName = 'AayuDesk';
+
+  /// Builds the WhatsApp-style heading: `AayuDesk - senderName`.
+  static String brandedTitle(String title) {
+    final t = title.trim();
+    if (t.isEmpty) return appDisplayName;
+    if (t.toLowerCase().startsWith(appDisplayName.toLowerCase())) return t;
+    return '$appDisplayName - $t';
   }
 
   /// Shows a high priority local alert for a live hub message. Used when the
