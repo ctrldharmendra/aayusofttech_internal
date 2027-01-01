@@ -25,7 +25,7 @@ class AppDrawer extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'AYU Employee',
+                    'AayuDesk',
                     style: TextStyle(
                       color: c.text,
                       fontSize: 22,

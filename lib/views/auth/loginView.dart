@@ -38,7 +38,7 @@ class Loginview extends GetView<Authcontroller> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // LOGO
-                Image.asset('assets/logo.png', height: 76, fit: BoxFit.contain),
+                Image.asset('assets/logo.webp', height: 76, fit: BoxFit.contain),
                 const SizedBox(height: 12),
 
                 // BRAND TITLE
