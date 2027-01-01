@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:aayuemployeetracking/bindings/controllerBiindings.dart';
 import 'package:aayuemployeetracking/controllers/auth/AuthSessionController.dart';
 import 'package:aayuemployeetracking/controllers/theme/theme_controller.dart';
@@ -24,7 +22,9 @@ void main() async {
   // incoming calls can show immediately.
   try {
     await ChatNotificationService.init();
-    unawaited(ChatNotificationService.initFirebase());
+    // Register the FCM background handler before the app starts so call
+    // alerts can still be shown after the app is cleared from recents.
+    await ChatNotificationService.initFirebase();
   } catch (_) {}
 
   final storage = GetStorage();

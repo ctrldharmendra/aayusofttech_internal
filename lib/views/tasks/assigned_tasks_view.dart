@@ -387,6 +387,7 @@ class _AssignedTasksViewState extends State<AssignedTasksView> {
                   right: 16,
                   bottom: 16,
                   child: FloatingActionButton(
+                    heroTag: 'tasks_fab',
                     onPressed: () {
                       Get.to(() => CreateTaskView());
                     },

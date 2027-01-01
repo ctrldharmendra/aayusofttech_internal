@@ -63,7 +63,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     background: Color(0xFFFFFFFF),
     pageMuted: Color(0xFFF6F8FC),
     surface: Color(0xFFFFFFFF),
-    surfaceAlt: Color(0xFFF1F5F9),
+    surfaceAlt: Color.fromARGB(54, 241, 245, 249),
     surfaceAlt2: Color(0xFFF8FAFC),
     border: Color(0xFFE5EAF2),
     divider: Color(0xFFEEEEEE),

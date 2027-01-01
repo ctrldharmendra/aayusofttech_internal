@@ -200,6 +200,7 @@ class _ChatListViewState extends State<ChatListView> {
               right: 16,
               bottom: 16,
               child: FloatingActionButton(
+                heroTag: 'chat_fab',
                 onPressed: _openNewChat,
                 backgroundColor: c.primaryStrong,
                 child: const Icon(Icons.add, color: Colors.white),

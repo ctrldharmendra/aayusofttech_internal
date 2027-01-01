@@ -215,12 +215,25 @@ class _CreateTaskViewState extends State<CreateTaskView> {
               const SizedBox(height: 14),
 
               // Description
-              CustomTextField(
-                labelText: 'Description',
-                hintText: 'Enter description',
+              // CustomTextField(
+              //   labelText: 'Description',
+              //   hintText: 'Enter description',
+              //   controller: tasksController.taskDescriptionController,
+              // ),
+
+
+                    TextFormField(
                 controller: tasksController.taskDescriptionController,
+                maxLines: 4,
+                decoration: _inputDecoration(hintText: 'Enter description'),
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textOnBright,
+                ),
               ),
               const SizedBox(height: 14),
+
+
 
               // Assigned Users
               Column(
@@ -379,3 +392,38 @@ class _CreateTaskViewState extends State<CreateTaskView> {
     );
   }
 }
+
+
+
+
+
+
+  InputDecoration _inputDecoration({
+    String? hintText,
+    Widget? suffixIcon,
+  }) {
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+      filled: true,
+      fillColor: AppColors.bgMidBright,
+      suffixIcon: suffixIcon,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide:  BorderSide(color: AppColors.glassBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.danger),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
+      ),
+    );
+  }
