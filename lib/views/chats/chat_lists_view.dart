@@ -251,7 +251,9 @@ class _ChatListViewState extends State<ChatListView> {
   Widget _buildHomeList() {
     final c = context.colors;
     final q = _query.trim().toLowerCase();
-    var conversations = controller.orderedConversations;
+    var conversations = controller.orderedConversations
+        .where((c) => c.isDirect || c.isGroup)
+        .toList();
     if (q.isNotEmpty) {
       conversations = conversations
           .where((c) =>
@@ -260,6 +262,9 @@ class _ChatListViewState extends State<ChatListView> {
               c.displayType.toLowerCase().contains(q))
           .toList();
     }
+    final directConversations =
+        conversations.where((c) => c.isDirect).toList();
+    final groupConversations = conversations.where((c) => c.isGroup).toList();
     final currentId = controller.currentUserId;
     final existingDirectIds = <String>{};
     for (final c in conversations) {
@@ -283,6 +288,11 @@ class _ChatListViewState extends State<ChatListView> {
     }
     final newPeople =
         people.where((u) => !existingDirectIds.contains(u.id.toLowerCase())).toList();
+    final peopleToShow = q.isNotEmpty
+        ? people
+        : (newPeople.isEmpty && directConversations.isEmpty
+            ? people
+            : newPeople);
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -319,18 +329,17 @@ class _ChatListViewState extends State<ChatListView> {
                   ],
                 ),
               ),
-            if (conversations.isNotEmpty) ...[
-              _sectionHeader('CHATS', c),
-              for (final conv in conversations)
-                _buildConversationTile(conv, c),
-            ],
-            if (q.isNotEmpty
-                ? people.isNotEmpty
-                : (newPeople.isNotEmpty ||
-                    (conversations.isEmpty && people.isNotEmpty))) ...[
+            if (directConversations.isNotEmpty || peopleToShow.isNotEmpty) ...[
               _sectionHeader('PEOPLE', c),
-              for (final user in (q.isNotEmpty ? people : (newPeople.isEmpty ? people : newPeople)))
+              for (final conv in directConversations)
+                _buildConversationTile(conv, c),
+              for (final user in peopleToShow)
                 _buildPersonTile(user, c),
+            ],
+            if (groupConversations.isNotEmpty) ...[
+              _sectionHeader('GROUP', c),
+              for (final conv in groupConversations)
+                _buildConversationTile(conv, c),
             ],
             if (!controller.isLoading.value &&
                 conversations.isEmpty &&
