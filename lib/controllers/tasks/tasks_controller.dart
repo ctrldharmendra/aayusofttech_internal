@@ -35,18 +35,35 @@ class TasksController extends GetxController {
   final TextEditingController taskDescriptionController =
       TextEditingController();
 
+  // LOG WORK form state
+  var workLogDate = Rxn<DateTime>();
+  var workLogStatus = 'Pending'.obs;
+  final TextEditingController workLogHoursController = TextEditingController();
+  final TextEditingController workLogDescriptionController =
+      TextEditingController();
+
   @override
   void onInit() {
     super.onInit();
     assignedDate.value = DateTime.now();
     selectedStatus.value = 'Pending';
+    workLogDate.value = DateTime.now();
   }
 
   @override
   void onClose() {
     taskNameController.dispose();
     taskDescriptionController.dispose();
+    workLogHoursController.dispose();
+    workLogDescriptionController.dispose();
     super.onClose();
+  }
+
+  void resetWorkLogForm({String defaultStatus = 'Pending'}) {
+    workLogDate.value = DateTime.now();
+    workLogHoursController.clear();
+    workLogDescriptionController.clear();
+    workLogStatus.value = defaultStatus;
   }
 
   // GET ASSIGNED TASKs
@@ -185,6 +202,72 @@ class TasksController extends GetxController {
     } on DioException catch (e) {
       print(e);
       isLoading.value = false;
+      validationError.value = e.message ?? "Something went wrong.";
+      Get.snackbar("Error", validationError.value);
+      return false;
+    } finally {
+      isLoading.value = false;
+      update();
+    }
+  }
+
+  // ADD WORK LOG TO TASK
+  Future<bool> addWorkLog({
+    required String taskId,
+    required String status,
+  }) async {
+    final hoursText = workLogHoursController.text.trim().replaceAll(',', '.');
+    final hours = double.tryParse(hoursText);
+    if (hours == null || hours <= 0) {
+      validationError.value = "Enter valid hours.";
+      Get.snackbar("Error", validationError.value);
+      return false;
+    }
+
+    final description = workLogDescriptionController.text.trim();
+    if (description.isEmpty) {
+      validationError.value = "Description is required.";
+      Get.snackbar("Error", validationError.value);
+      return false;
+    }
+
+    try {
+      isLoading(true);
+      validationError.value = "";
+
+      final picked = workLogDate.value ?? DateTime.now();
+      final now = DateTime.now();
+      final workDate = DateTime.utc(
+        picked.year,
+        picked.month,
+        picked.day,
+        now.hour,
+        now.minute,
+        now.second,
+        now.millisecond,
+      );
+
+      final selected = workLogStatus.value.trim();
+      final data = <String, dynamic>{
+        'workDate': workDate.toIso8601String(),
+        'hours': hours % 1 == 0 ? hours.toInt() : hours,
+        'description': description,
+        'status': selected.isNotEmpty ? selected : status,
+      };
+
+      var response = await TasksService.addWorkLog(taskId, data);
+
+      if (response.data['success'] == true) {
+        await getAssignedTasks();
+        return true;
+      } else {
+        validationError.value =
+            response.data['message']?.toString() ?? "Failed to add work log.";
+        Get.snackbar("Error", validationError.value);
+        return false;
+      }
+    } on DioException catch (e) {
+      print(e);
       validationError.value = e.message ?? "Something went wrong.";
       Get.snackbar("Error", validationError.value);
       return false;

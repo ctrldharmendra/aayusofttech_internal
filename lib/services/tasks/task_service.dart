@@ -26,6 +26,18 @@ class TasksService {
     return response;
   }
 
+  // ADD WORK LOG TO TASK | POST
+  static Future addWorkLog(String taskId, Map<String, dynamic> data) async {
+    final storageController = Get.find<Storagecontroller>();
+    final accessToken = storageController.getAccessToken();
+    var response = await Apiconnect.dio.post(
+      "/tasks/$taskId/work-logs",
+      data: data,
+      options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+    );
+    return response;
+  }
+
   // CREATE NEW TASK
   static Future createTask(Map<String, dynamic> data) async {
     final storageController = Get.find<Storagecontroller>();

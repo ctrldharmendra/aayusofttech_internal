@@ -3,6 +3,7 @@ import 'package:aayuemployeetracking/utils/appColors.dart';
 import 'package:aayuemployeetracking/utils/app_theme.dart';
 import 'package:aayuemployeetracking/utils/appSize.dart';
 import 'package:aayuemployeetracking/views/tasks/create_task_view.dart';
+import 'package:aayuemployeetracking/views/tasks/create_work_log_view.dart';
 import 'package:aayuemployeetracking/widgets/skeletons/assigned_task_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -344,10 +345,14 @@ class _AssignedTasksViewState extends State<AssignedTasksView> {
                                               width: double.infinity,
                                               child: ElevatedButton.icon(
                                                 onPressed: () {
-                                                  // Get.to(
-                                                  //   () => CreateLog(),
-                                                  //   arguments: task['id'],
-                                                  // );
+                                                  Get.to(
+                                                    () => CreateWorkLogView(
+                                                      task:
+                                                          Map<String, dynamic>.from(
+                                                            task,
+                                                          ),
+                                                    ),
+                                                  );
                                                 },
                                                 icon: const Icon(
                                                   Icons.add_task,
